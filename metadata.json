@@ -1,0 +1,6 @@
+{
+  "name": "VELLIONA — A World, Beautifully Yours.",
+  "description": "VELLIONA is an international luxury travel and lifestyle booking platform connecting travelers with curated hotels, fine dining restaurants, destinations, and bespoke travel experiences worldwide.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

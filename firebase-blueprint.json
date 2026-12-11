@@ -1,0 +1,258 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private traveler account profile and localization preferences.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "country": { "type": "string", "maxLength": 80 },
+        "preferredLanguage": { "type": "string", "enum": ["en", "ru", "uz", "es", "fr", "ar", "zh"] },
+        "preferredCurrency": { "type": "string", "enum": ["USD", "EUR", "GBP", "AED", "UZS", "CNY", "JPY"] },
+        "role": { "type": "string", "enum": ["traveler", "admin"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "preferredLanguage", "preferredCurrency", "role", "createdAt", "updatedAt"]
+    },
+    "HotelListing": {
+      "title": "HotelListing",
+      "description": "Curated sample hotel property listing managed by administrators.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "slug": { "type": "string", "minLength": 2, "maxLength": 128, "pattern": "^[a-z0-9\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "city": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "country": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "region": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "category": { "type": "string", "enum": ["Luxury Palace", "Boutique Sanctuary", "Urban Flagship", "Coastal Resort"] },
+        "rating": { "type": "number" },
+        "basePriceUsd": { "type": "number" },
+        "shortDescription": { "type": "string", "minLength": 10, "maxLength": 320 },
+        "description": { "type": "string", "minLength": 20, "maxLength": 2400 },
+        "imageUrl": { "type": "string", "maxLength": 400 },
+        "amenities": { "type": "array" },
+        "roomTypes": { "type": "array" },
+        "isSampleListing": { "type": "boolean" },
+        "published": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "slug", "name", "city", "country", "region", "category", "rating", "basePriceUsd", "shortDescription", "description", "imageUrl", "isSampleListing", "published", "createdAt", "updatedAt"]
+    },
+    "RestaurantListing": {
+      "title": "RestaurantListing",
+      "description": "Curated international restaurant listing managed by administrators.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "slug": { "type": "string", "minLength": 2, "maxLength": 128, "pattern": "^[a-z0-9\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "city": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "country": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "cuisine": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "priceCategory": { "type": "string", "enum": ["$$", "$$$", "$$$$"] },
+        "averagePriceUsd": { "type": "number" },
+        "rating": { "type": "number" },
+        "atmosphere": { "type": "string", "minLength": 4, "maxLength": 160 },
+        "shortDescription": { "type": "string", "minLength": 10, "maxLength": 320 },
+        "description": { "type": "string", "minLength": 20, "maxLength": 2400 },
+        "imageUrl": { "type": "string", "maxLength": 400 },
+        "seatingOptions": { "type": "array" },
+        "isSampleListing": { "type": "boolean" },
+        "published": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "slug", "name", "city", "country", "cuisine", "priceCategory", "averagePriceUsd", "rating", "atmosphere", "shortDescription", "description", "imageUrl", "isSampleListing", "published", "createdAt", "updatedAt"]
+    },
+    "DestinationGuide": {
+      "title": "DestinationGuide",
+      "description": "Editorial destination guide organized by region, country, and travel style.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "slug": { "type": "string", "minLength": 2, "maxLength": 128, "pattern": "^[a-z0-9\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "country": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "region": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "category": { "type": "string", "enum": ["Popular", "Cultural", "Beach", "Luxury Escapes", "Nature & Adventure"] },
+        "tagline": { "type": "string", "minLength": 6, "maxLength": 180 },
+        "summary": { "type": "string", "minLength": 15, "maxLength": 500 },
+        "editorialBody": { "type": "string", "minLength": 30, "maxLength": 3500 },
+        "bestSeason": { "type": "string", "maxLength": 80 },
+        "imageUrl": { "type": "string", "maxLength": 400 },
+        "highlights": { "type": "array" },
+        "published": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "slug", "name", "country", "region", "category", "tagline", "summary", "editorialBody", "imageUrl", "published", "createdAt", "updatedAt"]
+    },
+    "BookingRequest": {
+      "title": "BookingRequest",
+      "description": "Unified hotel, restaurant, or bespoke experience booking request.",
+      "type": "object",
+      "properties": {
+        "orderRef": { "type": "string", "minLength": 6, "maxLength": 32, "pattern": "^VEL-[A-Z0-9\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userEmail": { "type": "string", "format": "email", "maxLength": 200 },
+        "guestName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "bookingType": { "type": "string", "enum": ["hotel", "restaurant", "experience"] },
+        "itemId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "itemTitle": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "city": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "checkInDate": { "type": "string", "maxLength": 20 },
+        "checkOutDate": { "type": "string", "maxLength": 20 },
+        "reservationTime": { "type": "string", "maxLength": 20 },
+        "guestsCount": { "type": "integer" },
+        "roomsCount": { "type": "integer" },
+        "selectedOption": { "type": "string", "maxLength": 140 },
+        "specialRequests": { "type": "string", "maxLength": 1000 },
+        "displayCurrency": { "type": "string", "enum": ["USD", "EUR", "GBP", "AED", "UZS", "CNY", "JPY"] },
+        "displayEstimatedAmount": { "type": "number" },
+        "settlementCurrency": { "type": "string", "enum": ["USD"] },
+        "settlementEstimatedAmount": { "type": "number" },
+        "status": { "type": "string", "enum": ["pending", "confirmed", "cancelled", "completed"] },
+        "paymentStatus": { "type": "string", "enum": ["unconfigured_demo", "awaiting_provider", "refund_ready", "cancelled"] },
+        "isRequestOnly": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderRef", "userId", "userEmail", "guestName", "bookingType", "itemId", "itemTitle", "city", "checkInDate", "guestsCount", "displayCurrency", "displayEstimatedAmount", "settlementCurrency", "settlementEstimatedAmount", "status", "paymentStatus", "isRequestOnly", "createdAt", "updatedAt"]
+    },
+    "PartnerInquiry": {
+      "title": "PartnerInquiry",
+      "description": "Hospitality partner registration and onboarding inquiry.",
+      "type": "object",
+      "properties": {
+        "organizationName": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "businessType": { "type": "string", "enum": ["Hotel", "Restaurant", "Travel Agency", "Tourism Provider", "Hospitality Group"] },
+        "contactName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "country": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "city": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "website": { "type": "string", "maxLength": 240 },
+        "message": { "type": "string", "minLength": 10, "maxLength": 2000 },
+        "status": { "type": "string", "enum": ["new", "reviewing", "approved", "archived"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["organizationName", "businessType", "contactName", "email", "country", "city", "message", "status", "createdAt", "updatedAt"]
+    },
+    "CustomerInquiry": {
+      "title": "CustomerInquiry",
+      "description": "Customer support or bespoke experience inquiry.",
+      "type": "object",
+      "properties": {
+        "referenceCode": { "type": "string", "minLength": 6, "maxLength": 32, "pattern": "^INQ-[A-Z0-9\\-]+$" },
+        "category": { "type": "string", "enum": ["General Support", "Hotel Concierge", "Restaurant Reservation", "Bespoke Experience", "Account & Billing", "Partnership"] },
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "subject": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "message": { "type": "string", "minLength": 10, "maxLength": 2500 },
+        "status": { "type": "string", "enum": ["open", "in_progress", "resolved"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["referenceCode", "category", "name", "email", "subject", "message", "status", "createdAt", "updatedAt"]
+    },
+    "TestimonialItem": {
+      "title": "TestimonialItem",
+      "description": "Demonstration testimonial entry manageable through the admin dashboard.",
+      "type": "object",
+      "properties": {
+        "authorName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "authorOrigin": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "travelContext": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "quote": { "type": "string", "minLength": 15, "maxLength": 600 },
+        "isDemonstration": { "type": "boolean" },
+        "published": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorName", "authorOrigin", "travelContext", "quote", "isDemonstration", "published", "createdAt", "updatedAt"]
+    },
+    "ExperienceService": {
+      "title": "ExperienceService",
+      "description": "Curated travel assistance and bespoke experience service managed by administrators.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "slug": { "type": "string", "minLength": 2, "maxLength": 128, "pattern": "^[a-z0-9\\-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "category": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "summary": { "type": "string", "minLength": 10, "maxLength": 320 },
+        "description": { "type": "string", "minLength": 20, "maxLength": 2400 },
+        "imageUrl": { "type": "string", "maxLength": 400 },
+        "startingEstimateUsd": { "type": "number" },
+        "highlights": { "type": "array" },
+        "published": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "slug", "title", "category", "summary", "description", "imageUrl", "startingEstimateUsd", "published", "createdAt", "updatedAt"]
+    },
+    "PlatformConfig": {
+      "title": "PlatformConfig",
+      "description": "Configurable brand communication channels and contact placeholders.",
+      "type": "object",
+      "properties": {
+        "telegramBotUrl": { "type": "string", "maxLength": 240 },
+        "businessEmail": { "type": "string", "maxLength": 160 },
+        "supportEmail": { "type": "string", "maxLength": 160 },
+        "partnersEmail": { "type": "string", "maxLength": 160 },
+        "catalogSeeded": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["telegramBotUrl", "businessEmail", "supportEmail", "partnersEmail", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private traveler profile and localization preferences."
+    },
+    "/hotels/{hotelId}": {
+      "schema": { "$ref": "#/entities/HotelListing" },
+      "description": "Curated sample hotel listings."
+    },
+    "/restaurants/{restaurantId}": {
+      "schema": { "$ref": "#/entities/RestaurantListing" },
+      "description": "Curated sample restaurant listings."
+    },
+    "/destinations/{destinationId}": {
+      "schema": { "$ref": "#/entities/DestinationGuide" },
+      "description": "Editorial destination guides."
+    },
+    "/experiences/{experienceId}": {
+      "schema": { "$ref": "#/entities/ExperienceService" },
+      "description": "Curated bespoke travel services and experiences."
+    },
+    "/bookings/{bookingId}": {
+      "schema": { "$ref": "#/entities/BookingRequest" },
+      "description": "User booking requests and payment architecture tracking."
+    },
+    "/partnerInquiries/{inquiryId}": {
+      "schema": { "$ref": "#/entities/PartnerInquiry" },
+      "description": "Partner onboarding inquiries (admin-readable only)."
+    },
+    "/customerInquiries/{inquiryId}": {
+      "schema": { "$ref": "#/entities/CustomerInquiry" },
+      "description": "Customer support and bespoke experience inquiries (admin-readable only)."
+    },
+    "/testimonials/{testimonialId}": {
+      "schema": { "$ref": "#/entities/TestimonialItem" },
+      "description": "Demonstration testimonials manageable by admin."
+    },
+    "/platformConfig/{configId}": {
+      "schema": { "$ref": "#/entities/PlatformConfig" },
+      "description": "Publicly readable brand channel placeholders (Telegram URL, configurable emails)."
+    }
+  }
+}

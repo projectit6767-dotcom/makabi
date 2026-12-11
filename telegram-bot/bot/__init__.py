@@ -1,0 +1,1 @@
+"""VELLIONA Telegram Bot package."""
