@@ -767,6 +767,10 @@ export function createTelegramApiSender(
       description?: string;
     };
 
+    if (!data.ok) {
+      console.error(`[Telegram API] ${method} error:`, data.description || `HTTP ${res.status}`);
+    }
+
     return {
       ok: Boolean(data.ok),
       result: data.result,

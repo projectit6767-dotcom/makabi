@@ -30,7 +30,7 @@ import {
   getLocalizedRestaurant,
   getLocalizedTestimonial,
 } from '../src/data/localizedCatalog';
-import { createServerApp } from '../server';
+import { createServerApp, normalizePublicBaseUrl } from '../server';
 
 function collectLeafStrings(obj: unknown, prefix = ''): Record<string, string> {
   const out: Record<string, string> = {};
@@ -271,6 +271,11 @@ describe('VELLIONA Travel Assistant Telegram Bot Integration', () => {
         method: 'POST',
       });
       expect(setupUnauthRes.status).toBe(401);
+
+      expect(normalizePublicBaseUrl('makabi-production.up.railway.app/')).toBe(
+        'https://makabi-production.up.railway.app'
+      );
+      expect(normalizePublicBaseUrl('MY_APP_URL')).toBeNull();
     } finally {
       server.close();
     }

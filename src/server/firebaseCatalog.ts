@@ -220,13 +220,13 @@ export async function loadVellionaBotCatalog(options?: {
   );
 
   const hotels =
-    remoteHotels !== null || seeded ? publishedHotels : SAMPLE_HOTELS;
+    publishedHotels.length > 0 ? publishedHotels : SAMPLE_HOTELS;
   const restaurants =
-    remoteRestaurants !== null || seeded ? publishedRestaurants : SAMPLE_RESTAURANTS;
+    publishedRestaurants.length > 0 ? publishedRestaurants : SAMPLE_RESTAURANTS;
   const destinations =
-    remoteDestinations !== null || seeded ? publishedDestinations : SAMPLE_DESTINATIONS;
+    publishedDestinations.length > 0 ? publishedDestinations : SAMPLE_DESTINATIONS;
   const experiences =
-    remoteExperiences !== null || seeded ? publishedExperiences : EXPERIENCE_SERVICES;
+    publishedExperiences.length > 0 ? publishedExperiences : EXPERIENCE_SERVICES;
 
   const catalog: VellionaBotCatalog = {
     destinations,

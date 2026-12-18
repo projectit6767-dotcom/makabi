@@ -78,9 +78,25 @@ async function requireAuth(req: AuthRequest, res: Response, next: NextFunction) 
   }
 }
 
+export function normalizePublicBaseUrl(raw?: string): string | null {
+  const trimmed = raw?.trim();
+  if (!trimmed || trimmed === 'MY_APP_URL') return null;
+  const withProto = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+  return withProto.replace(/\/+$/, '');
+}
+
+function getConfiguredPublicBaseUrl(): string | null {
+  return (
+    normalizePublicBaseUrl(process.env.APP_URL) ||
+    normalizePublicBaseUrl(process.env.RAILWAY_PUBLIC_DOMAIN) ||
+    null
+  );
+}
+
 function getBaseUrl(req: Request): string {
-  if (process.env.APP_URL && process.env.APP_URL !== 'MY_APP_URL') {
-    return process.env.APP_URL.replace(/\/+$/, '');
+  const configured = getConfiguredPublicBaseUrl();
+  if (configured) {
+    return configured;
   }
   const proto = (req.headers['x-forwarded-proto'] as string) || req.protocol || 'https';
   const host = req.headers['x-forwarded-host'] || req.headers.host || `localhost:${PORT}`;
@@ -228,10 +244,46 @@ export function createServerApp(options: ServerAppOptions = {}) {
   });
 
   // Safe non-secret Telegram integration readiness & setup details
-  app.get('/api/telegram/status', (req, res) => {
+  app.get('/api/telegram/status', async (req, res) => {
     const baseUrl = getBaseUrl(req);
-    const botTokenConfigured = Boolean(process.env.TELEGRAM_BOT_TOKEN?.trim());
+    const token = process.env.TELEGRAM_BOT_TOKEN?.trim() || '';
+    const botTokenConfigured = Boolean(token);
     const webhookSecretConfigured = Boolean(process.env.TELEGRAM_WEBHOOK_SECRET?.trim());
+
+    let telegramWebhookInfo: {
+      ok: boolean;
+      url?: string;
+      pendingUpdateCount?: number;
+      lastErrorMessage?: string;
+      error?: string;
+    } | null = null;
+
+    if (botTokenConfigured) {
+      try {
+        const sendApi =
+          options.telegramSendApi ||
+          createTelegramApiSender(token, options.fetchImpl || fetch);
+        const info = await sendApi('getWebhookInfo', {});
+        if (info.ok && info.result && typeof info.result === 'object') {
+          const r = info.result as Record<string, unknown>;
+          telegramWebhookInfo = {
+            ok: true,
+            url: typeof r.url === 'string' ? r.url : '',
+            pendingUpdateCount:
+              typeof r.pending_update_count === 'number' ? r.pending_update_count : 0,
+            lastErrorMessage:
+              typeof r.last_error_message === 'string' ? r.last_error_message : undefined,
+          };
+        } else {
+          telegramWebhookInfo = {
+            ok: false,
+            error: info.description || 'Unable to query Telegram getWebhookInfo.',
+          };
+        }
+      } catch {
+        telegramWebhookInfo = { ok: false, error: 'Failed to reach Telegram Bot API.' };
+      }
+    }
 
     res.json({
       botName: BOT_DISPLAY_NAME,
@@ -243,6 +295,7 @@ export function createServerApp(options: ServerAppOptions = {}) {
       webhookSecretConfigured,
       webhookPath: '/api/telegram/webhook',
       recommendedWebhookUrl: `${baseUrl}/api/telegram/webhook`,
+      telegramWebhookInfo,
       firebaseBackend: getFirebaseProjectSummary(),
       menuOptions: Object.values(START_MENU_LABELS),
     });
@@ -254,6 +307,7 @@ export function createServerApp(options: ServerAppOptions = {}) {
     const providedSecret = req.header('x-telegram-bot-api-secret-token');
 
     if (!verifyTelegramWebhookSecret(providedSecret, expectedSecret)) {
+      console.warn('[Telegram Webhook] Rejected request: secret token header mismatch or missing.');
       return res.status(401).json({ ok: false, error: 'Unauthorized: Invalid Telegram webhook secret.' });
     }
 
@@ -444,6 +498,41 @@ async function start() {
 
   app.listen(PORT, '0.0.0.0', () => {
     console.info(`VELLIONA server listening on http://0.0.0.0:${PORT}`);
+
+    const token = process.env.TELEGRAM_BOT_TOKEN?.trim() || '';
+    const publicBaseUrl = getConfiguredPublicBaseUrl();
+    if (token && publicBaseUrl && publicBaseUrl.startsWith('https://')) {
+      const webhookUrl = `${publicBaseUrl}/api/telegram/webhook`;
+      const webhookSecret = process.env.TELEGRAM_WEBHOOK_SECRET?.trim();
+      const sendApi = createTelegramApiSender(token);
+      const payload: Record<string, unknown> = {
+        url: webhookUrl,
+        allowed_updates: ['message', 'callback_query'],
+      };
+      if (webhookSecret) {
+        payload.secret_token = webhookSecret;
+      }
+      void sendApi('setWebhook', payload)
+        .then((tgResult) => {
+          if (tgResult.ok) {
+            console.info(`[Telegram Webhook] Auto-registered -> ${webhookUrl}`);
+          } else {
+            console.error(
+              `[Telegram Webhook] Auto-registration failed: ${tgResult.description || 'Unknown error'}`
+            );
+          }
+        })
+        .catch((err) => {
+          console.error(
+            '[Telegram Webhook] Auto-registration network error:',
+            err instanceof Error ? err.message : err
+          );
+        });
+    } else if (token && !publicBaseUrl) {
+      console.warn(
+        '[Telegram Webhook] TELEGRAM_BOT_TOKEN is set, but no public HTTPS domain (APP_URL or RAILWAY_PUBLIC_DOMAIN) was detected for auto-registration.'
+      );
+    }
   });
 }
 
