@@ -162,8 +162,7 @@ export const HotelDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
               </div>
               <div className="p-8">
                 <p className="text-xs text-[#25466B] mb-2">
-                  {hotel.cityLabel}, {hotel.countryLabel} · {hotel.categoryLabel} ·{' '}
-                  {t.labels.sampleHotelBadge}
+                  {hotel.cityLabel}, {hotel.countryLabel} · {hotel.categoryLabel}
                 </p>
                 <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-[#101D35] mb-3">
                   {hotel.name}
@@ -187,7 +186,7 @@ export const HotelDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
             {/* Room Categories */}
             <div className="bg-white border border-[#B8C2D0]/50 p-8">
               <h2 className="font-serif text-2xl font-semibold text-[#101D35] mb-4">
-                {t.labels.roomType} ({t.hotelsPage.sampleCategoriesTitle})
+                {t.labels.roomType}
               </h2>
               <div className="space-y-4">
                 {hotel.roomTypesLocalized.map((room, idx) => (
@@ -249,22 +248,6 @@ export const HotelDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
                     {t.hotelsPage.bookingTermsValue}
                   </p>
                 </div>
-              </div>
-            </div>
-
-            {/* Demonstration Guest Reviews */}
-            <div className="bg-white border border-[#B8C2D0]/50 p-8">
-              <div className="flex items-center justify-between mb-4">
-                <h2 className="font-serif text-2xl font-semibold text-[#101D35]">
-                  {t.hotelsPage.guestImpressionsTitle}
-                </h2>
-                <span className="text-xs text-[#25466B] tabular-nums">
-                  {hotel.rating.toFixed(1)} / 5.0
-                </span>
-              </div>
-              <p className="text-xs text-[#25466B] mb-5">{t.hotelsPage.guestImpressionsNotice}</p>
-              <div className="border-t border-[#B8C2D0]/40 pt-4 text-sm text-[#172943]/85">
-                {t.hotelsPage.sampleReviewQuote}
               </div>
             </div>
           </div>

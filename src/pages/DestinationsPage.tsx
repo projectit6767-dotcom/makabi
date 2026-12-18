@@ -10,7 +10,7 @@ import { ImageWithFallback } from '../components/ImageWithFallback';
 import { DestinationCategory } from '../types/velliona';
 
 export const DestinationsPage: React.FC = () => {
-  const { destinations, t, language, navigate } = useVelliona();
+  const { destinations, catalogLoading, t, language, navigate } = useVelliona();
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [selectedRegion, setSelectedRegion] = useState('All');
 
@@ -87,44 +87,74 @@ export const DestinationsPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {filtered.map((dest) => (
-            <article
-              key={dest.id}
-              className="bg-white border border-[#B8C2D0]/50 flex flex-col justify-between group"
+        {catalogLoading && destinations.length === 0 ? (
+          <div className="bg-white border border-[#B8C2D0]/50 p-12 text-center text-sm text-[#25466B]">
+            {t.adminPage.syncingText}
+          </div>
+        ) : destinations.length === 0 ? (
+          <div className="bg-white border border-[#B8C2D0]/50 p-12 text-center">
+            <h2 className="font-serif text-2xl font-semibold text-[#101D35] mb-2">
+              {t.destinationsPage.catalogEmptyTitle}
+            </h2>
+            <p className="text-sm text-[#172943]/80">{t.destinationsPage.catalogEmptyBody}</p>
+          </div>
+        ) : filtered.length === 0 ? (
+          <div className="bg-white border border-[#B8C2D0]/50 p-12 text-center">
+            <h2 className="font-serif text-2xl font-semibold text-[#101D35] mb-2">
+              {t.destinationsPage.emptyTitle}
+            </h2>
+            <p className="text-sm text-[#172943]/80 mb-6">{t.destinationsPage.emptyBody}</p>
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedCategory('All');
+                setSelectedRegion('All');
+              }}
+              className="px-5 py-2.5 bg-[#101D35] text-white text-sm font-medium"
             >
-              <div className="aspect-[16/10] overflow-hidden bg-[#172943]">
-                <ImageWithFallback
-                  src={dest.imageUrl}
-                  alt={dest.imageAlt}
-                  className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
-                />
-              </div>
-              <div className="p-6 flex-1 flex flex-col justify-between">
-                <div>
-                  <p className="text-xs text-[#25466B] mb-2">
-                    {dest.regionLabel} · {dest.countryLabel} · {dest.categoryLabel}
-                  </p>
-                  <h2 className="font-serif text-2xl font-semibold text-[#101D35] mb-2">
-                    {dest.displayName}
-                  </h2>
-                  <p className="text-sm text-[#172943]/80 leading-relaxed mb-5">{dest.summary}</p>
+              {t.destinationsPage.resetFilters}
+            </button>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {filtered.map((dest) => (
+              <article
+                key={dest.id}
+                className="bg-white border border-[#B8C2D0]/50 flex flex-col justify-between group"
+              >
+                <div className="aspect-[16/10] overflow-hidden bg-[#172943]">
+                  <ImageWithFallback
+                    src={dest.imageUrl}
+                    alt={dest.imageAlt}
+                    className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
+                  />
                 </div>
-                <div className="pt-4 border-t border-[#B8C2D0]/40 flex items-center justify-between">
-                  <span className="text-xs text-[#25466B]">{dest.bestSeason}</span>
-                  <button
-                    type="button"
-                    onClick={() => navigate(`/destinations/${dest.slug}`)}
-                    className="inline-flex items-center gap-1.5 text-xs font-medium text-[#101D35] hover:text-[#25466B]"
-                  >
-                    <span>{t.home.exploreGuide}</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
+                <div className="p-6 flex-1 flex flex-col justify-between">
+                  <div>
+                    <p className="text-xs text-[#25466B] mb-2">
+                      {dest.regionLabel} · {dest.countryLabel} · {dest.categoryLabel}
+                    </p>
+                    <h2 className="font-serif text-2xl font-semibold text-[#101D35] mb-2">
+                      {dest.displayName}
+                    </h2>
+                    <p className="text-sm text-[#172943]/80 leading-relaxed mb-5">{dest.summary}</p>
+                  </div>
+                  <div className="pt-4 border-t border-[#B8C2D0]/40 flex items-center justify-between">
+                    <span className="text-xs text-[#25466B]">{dest.bestSeason}</span>
+                    <button
+                      type="button"
+                      onClick={() => navigate(`/destinations/${dest.slug}`)}
+                      className="inline-flex items-center gap-1.5 text-xs font-medium text-[#101D35] hover:text-[#25466B]"
+                    >
+                      <span>{t.home.exploreGuide}</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
                 </div>
-              </div>
-            </article>
-          ))}
-        </div>
+              </article>
+            ))}
+          </div>
+        )}
       </section>
     </div>
   );

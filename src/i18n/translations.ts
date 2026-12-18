@@ -113,6 +113,7 @@ export interface TranslationDictionary {
     exploreHotelsBtn: string;
     viewAll: string;
     exploreGuide: string;
+    catalogEmptyNotice: string;
   };
   about: {
     whoKicker: string;
@@ -147,6 +148,8 @@ export interface TranslationDictionary {
     maxRateLabel: string;
     emptyTitle: string;
     emptyBody: string;
+    catalogEmptyTitle: string;
+    catalogEmptyBody: string;
     resetFilters: string;
     sampleCategoriesTitle: string;
     guestImpressionsTitle: string;
@@ -185,6 +188,8 @@ export interface TranslationDictionary {
     specialRequestsPlaceholder: string;
     emptyTitle: string;
     emptyBody: string;
+    catalogEmptyTitle: string;
+    catalogEmptyBody: string;
     resetFilters: string;
   };
   destinationsPage: {
@@ -196,10 +201,17 @@ export interface TranslationDictionary {
     requestBespoke: string;
     sampleStaysIn: string;
     sampleDiningIn: string;
+    emptyTitle: string;
+    emptyBody: string;
+    catalogEmptyTitle: string;
+    catalogEmptyBody: string;
+    resetFilters: string;
   };
   experiencesPage: {
     indicativeFrom: string;
     inquireBtn: string;
+    catalogEmptyNotice: string;
+    generalConciergeOption: string;
     formTitle: string;
     formSubtitle: string;
     serviceCategoryLabel: string;
@@ -356,7 +368,7 @@ export interface TranslationDictionary {
     };
     sourceBadge: {
       firestore: string;
-      sample: string;
+      unavailable: string;
     };
     tabs: {
       overview: string;
@@ -431,6 +443,7 @@ export interface TranslationDictionary {
       addExpBtn: string;
       updateExpBtn: string;
       noExperiences: string;
+      emptyListNotice: string;
       authorName: string;
       originCity: string;
       travelContextLabel: string;
@@ -591,7 +604,7 @@ const en: TranslationDictionary = {
     '/hotels': {
       title: 'International Hotels — VELLIONA',
       description:
-        'Explore curated sample hotels and submit accommodation requests across Europe, Asia, and the Middle East.',
+        'Explore curated hotels and submit accommodation requests across Europe, Asia, and the Middle East.',
     },
     '/restaurants': {
       title: 'International Dining — VELLIONA',
@@ -720,7 +733,7 @@ const en: TranslationDictionary = {
     destinationsTitle: 'Featured Destinations',
     destinationsSubtitle: 'Editorial city and coastal dossiers prepared for intentional journeys.',
     hotelsTitle: 'Exceptional Hotels',
-    hotelsSubtitle: 'Illustrative portfolio of architectural sanctuaries and urban flagships.',
+    hotelsSubtitle: 'Architectural sanctuaries and urban flagships curated in our live catalog.',
     restaurantsTitle: 'Restaurant Experiences',
     restaurantsSubtitle: 'Selected culinary rooms across major international capitals.',
     whyTitle: 'Why Choose VELLIONA',
@@ -775,6 +788,7 @@ const en: TranslationDictionary = {
     exploreHotelsBtn: 'Explore Hotels',
     viewAll: 'View Collection',
     exploreGuide: 'Read Dossier',
+    catalogEmptyNotice: 'No published listings are currently in this section. Curators can publish entries from the Operations Console.',
   },
   about: {
     whoKicker: '01. Who We Are',
@@ -856,9 +870,11 @@ const en: TranslationDictionary = {
   hotelsPage: {
     destinationLabel: 'Destination or Property',
     maxRateLabel: 'Max Indicative Rate',
-    emptyTitle: 'No sample properties match your current filters.',
+    emptyTitle: 'No properties match your current filters.',
     emptyBody:
-      'Adjust your destination query, category, or price threshold to view available sample stays.',
+      'Adjust your destination query, category, or price threshold to view available stays.',
+    catalogEmptyTitle: 'No hotels published yet.',
+    catalogEmptyBody: 'Published properties from the VELLIONA database will appear here automatically.',
     resetFilters: 'Reset Filters',
     sampleCategoriesTitle: 'Sample Categories',
     guestImpressionsTitle: 'Sample Guest Impressions',
@@ -899,8 +915,10 @@ const en: TranslationDictionary = {
     indicativeEstimateGuests: 'Indicative Dining Estimate',
     guestsWord: 'guests',
     specialRequestsPlaceholder: 'Dietary preferences, celebration notes...',
-    emptyTitle: 'No sample restaurants match your current filters.',
+    emptyTitle: 'No restaurants match your current filters.',
     emptyBody: 'Adjust your city search, cuisine, or price tier to explore available dining rooms.',
+    catalogEmptyTitle: 'No restaurants published yet.',
+    catalogEmptyBody: 'Published dining venues from the VELLIONA database will appear here automatically.',
     resetFilters: 'Reset Filters',
   },
   destinationsPage: {
@@ -910,12 +928,19 @@ const en: TranslationDictionary = {
     recommendedSeason: 'Recommended Season',
     curatedHighlights: 'Curated Highlights',
     requestBespoke: 'Request Bespoke Itinerary',
-    sampleStaysIn: 'Sample Stays in',
-    sampleDiningIn: 'Sample Dining in',
+    sampleStaysIn: 'Stays in',
+    sampleDiningIn: 'Dining in',
+    emptyTitle: 'No destination guides match this region filter.',
+    emptyBody: 'Select another region to view published destination dossiers.',
+    catalogEmptyTitle: 'No destination guides published yet.',
+    catalogEmptyBody: 'Published destination dossiers from the VELLIONA database will appear here automatically.',
+    resetFilters: 'Show All Regions',
   },
   experiencesPage: {
     indicativeFrom: 'Indicative from',
     inquireBtn: 'Inquire',
+    catalogEmptyNotice: 'No predefined experience packages are currently published. You can still submit a bespoke concierge request below.',
+    generalConciergeOption: 'Bespoke Concierge Planning',
     formTitle: 'Request Bespoke Travel Service',
     formSubtitle:
       'Share your desired service, city, and dates. Inquiries are reviewed by our travel coordination desk.',
@@ -1098,7 +1123,7 @@ const en: TranslationDictionary = {
     },
     sourceBadge: {
       firestore: 'Live Firestore',
-      sample: 'Sample Fallback',
+      unavailable: 'Database Unavailable',
     },
     tabs: {
       overview: 'Overview',
@@ -1182,6 +1207,7 @@ const en: TranslationDictionary = {
       addExpBtn: 'Add Experience',
       updateExpBtn: 'Update Experience',
       noExperiences: 'No bespoke experiences in catalog.',
+      emptyListNotice: 'No records in the database yet. Use the form above to add the first entry.',
       authorName: 'Author Name',
       originCity: 'Origin City',
       travelContextLabel: 'Travel Context',
@@ -1303,7 +1329,7 @@ const en: TranslationDictionary = {
     aboutTitle: 'About VELLIONA',
     aboutSubtitle: 'An international hospitality technology brand built on architectural clarity and trust.',
     hotelsTitle: 'International Hotels',
-    hotelsSubtitle: 'Explore curated sample stays across Europe, Asia, and the Middle East.',
+    hotelsSubtitle: 'Explore curated stays across Europe, Asia, and the Middle East.',
     restaurantsTitle: 'International Dining',
     restaurantsSubtitle: 'Discover notable dining rooms and submit reservation requests worldwide.',
     destinationsTitle: 'Global Destinations',
@@ -1327,8 +1353,8 @@ const en: TranslationDictionary = {
     platformHeading: 'Platform',
     companyHeading: 'Company',
     conciergeHeading: 'Concierge & Channels',
-    rightsNote: 'VELLIONA. Brand development platform.',
-    developmentNotice: 'Sample listings and demonstration workflows shown prior to live supplier integration.',
+    rightsNote: 'VELLIONA. International Hospitality Platform.',
+    developmentNotice: 'All published listings and reservation requests are synchronized directly with our live database.',
   },
 };
 
@@ -1347,7 +1373,7 @@ const ru: TranslationDictionary = {
     '/hotels': {
       title: 'Международные отели — VELLIONA',
       description:
-        'Изучите отобранные образцы отелей и отправляйте запросы на проживание в Европе, Азии и на Ближнем Востоке.',
+        'Изучите отобранные отели и отправляйте запросы на проживание в Европе, Азии и на Ближнем Востоке.',
     },
     '/restaurants': {
       title: 'Рестораны мира — VELLIONA',
@@ -1476,7 +1502,7 @@ const ru: TranslationDictionary = {
     destinationsTitle: 'Избранные направления',
     destinationsSubtitle: 'Редакционные обзоры городов и побережий для осознанных маршрутов.',
     hotelsTitle: 'Исключительные отели',
-    hotelsSubtitle: 'Демонстрационный портфель архитектурных курортов и городских отелей.',
+    hotelsSubtitle: 'Архитектурные курорты и городские отели из актуального каталога платформы.',
     restaurantsTitle: 'Гастрономические впечатления',
     restaurantsSubtitle: 'Отобранные рестораны в ведущих мировых столицах.',
     whyTitle: 'Почему выбирают VELLIONA',
@@ -1531,6 +1557,7 @@ const ru: TranslationDictionary = {
     exploreHotelsBtn: 'Выбрать отель',
     viewAll: 'Смотреть коллекцию',
     exploreGuide: 'Открыть обзор',
+    catalogEmptyNotice: 'В этом разделе пока нет опубликованных объектов. Добавьте записи через панель администратора.',
   },
   about: {
     whoKicker: '01. Кто мы',
@@ -1614,7 +1641,9 @@ const ru: TranslationDictionary = {
     maxRateLabel: 'Макс. ориентировочный тариф',
     emptyTitle: 'По заданным фильтрам отели не найдены.',
     emptyBody:
-      'Измените запрос по направлению, категорию или ценовой порог, чтобы увидеть доступные образцы.',
+      'Измените запрос по направлению, категорию или ценовой порог, чтобы увидеть доступные отели.',
+    catalogEmptyTitle: 'Отели пока не добавлены.',
+    catalogEmptyBody: 'Опубликованные отели из базы данных VELLIONA появятся в этом разделе автоматически.',
     resetFilters: 'Сбросить фильтры',
     sampleCategoriesTitle: 'Категории номеров',
     guestImpressionsTitle: 'Впечатления гостей (пример)',
@@ -1656,7 +1685,9 @@ const ru: TranslationDictionary = {
     guestsWord: 'гост.',
     specialRequestsPlaceholder: 'Пищевые предпочтения, повод визита...',
     emptyTitle: 'По заданным фильтрам рестораны не найдены.',
-    emptyBody: 'Измените город, тип кухни или ценовой уровень для просмотра коллекции.',
+    emptyBody: 'Измените город, тип кухни или ценовой уровень для просмотра доступных ресторанов.',
+    catalogEmptyTitle: 'Рестораны пока не добавлены.',
+    catalogEmptyBody: 'Опубликованные рестораны из базы данных VELLIONA появятся здесь автоматически.',
     resetFilters: 'Сбросить фильтры',
   },
   destinationsPage: {
@@ -1666,12 +1697,19 @@ const ru: TranslationDictionary = {
     recommendedSeason: 'Рекомендуемый сезон',
     curatedHighlights: 'Ключевые рекомендации',
     requestBespoke: 'Запросить индивидуальный маршрут',
-    sampleStaysIn: 'Примеры отелей:',
-    sampleDiningIn: 'Примеры ресторанов:',
+    sampleStaysIn: 'Отели:',
+    sampleDiningIn: 'Рестораны:',
+    emptyTitle: 'В выбранном регионе пока нет опубликованных гидов.',
+    emptyBody: 'Выберите другой регион, чтобы просмотреть доступные направления.',
+    catalogEmptyTitle: 'Направления пока не добавлены.',
+    catalogEmptyBody: 'Опубликованные гиды по направлениям из базы данных появятся здесь автоматически.',
+    resetFilters: 'Показать все регионы',
   },
   experiencesPage: {
     indicativeFrom: 'Ориентировочно от',
     inquireBtn: 'Запросить',
+    catalogEmptyNotice: 'Готовые пакеты сервисов пока не опубликованы, но вы можете отправить индивидуальный запрос консьержу ниже.',
+    generalConciergeOption: 'Индивидуальное планирование с консьержем',
     formTitle: 'Запрос персонального тревел-сервиса',
     formSubtitle:
       'Укажите интересующую услугу, город и даты. Заявки рассматриваются службой координации путешествий.',
@@ -1853,7 +1891,7 @@ const ru: TranslationDictionary = {
     },
     sourceBadge: {
       firestore: 'База Firestore',
-      sample: 'Демо-резерв',
+      unavailable: 'База недоступна',
     },
     tabs: {
       overview: 'Обзор',
@@ -1937,6 +1975,7 @@ const ru: TranslationDictionary = {
       addExpBtn: 'Добавить сервис',
       updateExpBtn: 'Обновить сервис',
       noExperiences: 'В каталоге пока нет сервисов впечатлений.',
+      emptyListNotice: 'В базе данных пока нет записей. Добавьте первую запись через форму выше.',
       authorName: 'Имя автора',
       originCity: 'Город',
       travelContextLabel: 'Контекст поездки',
@@ -2057,7 +2096,7 @@ const ru: TranslationDictionary = {
     aboutTitle: 'О компании VELLIONA',
     aboutSubtitle: 'Международный бренд тревел-технологий, основанный на точности и доверии.',
     hotelsTitle: 'Международные отели',
-    hotelsSubtitle: 'Изучите демонстрационную коллекцию отелей в Европе, Азии и на Ближнем Востоке.',
+    hotelsSubtitle: 'Изучите коллекцию отелей в Европе, Азии и на Ближнем Востоке.',
     restaurantsTitle: 'Рестораны мира',
     restaurantsSubtitle: 'Выбирайте выдающиеся рестораны и отправляйте запросы на резервацию.',
     destinationsTitle: 'Мировые направления',
@@ -2081,8 +2120,8 @@ const ru: TranslationDictionary = {
     platformHeading: 'Платформа',
     companyHeading: 'Компания',
     conciergeHeading: 'Консьерж и каналы',
-    rightsNote: 'VELLIONA. Платформа на этапе развития бренда.',
-    developmentNotice: 'Представлены образцы предложений и демонстрационные сценарии до интеграции поставщиков.',
+    rightsNote: 'VELLIONA. Международная платформа гостеприимства.',
+    developmentNotice: 'Все опубликованные предложения и заявки синхронизируются напрямую с базой данных платформы.',
   },
 };
 
@@ -2101,7 +2140,7 @@ const uz: TranslationDictionary = {
     '/hotels': {
       title: 'Xalqaro mehmonxonalar — VELLIONA',
       description:
-        'Yevropa, Osiyo va Yaqin Sharqdagi namunaviy mehmonxonalarni ko‘ring va band qilish so‘rovini yuboring.',
+        'Yevropa, Osiyo va Yaqin Sharqdagi saralangan mehmonxonalarni ko‘ring va band qilish so‘rovini yuboring.',
     },
     '/restaurants': {
       title: 'Xalqaro restoranlar — VELLIONA',
@@ -2230,7 +2269,7 @@ const uz: TranslationDictionary = {
     destinationsTitle: 'Tanlangan yo‘nalishlar',
     destinationsSubtitle: 'Mazmunli sayohatlar uchun shahar va sohil bo‘yicha tahririy qo‘llanmalar.',
     hotelsTitle: 'Alohida mehmonxonalar',
-    hotelsSubtitle: 'Me’moriy maskanlar va shahar mehmonxonalarining namunaviy to‘plami.',
+    hotelsSubtitle: 'Jonli katalogimizda chop etilgan me’moriy maskanlar va shahar mehmonxonalari.',
     restaurantsTitle: 'Restoran tajribalari',
     restaurantsSubtitle: 'Yirik xalqaro shaharlardagi saralangan gastronomik maskanlar.',
     whyTitle: 'Nega aynan VELLIONA',
@@ -2285,6 +2324,7 @@ const uz: TranslationDictionary = {
     exploreHotelsBtn: 'Mehmonxonalarni ko‘rish',
     viewAll: 'To‘plamni ko‘rish',
     exploreGuide: 'Qo‘llanmani o‘qish',
+    catalogEmptyNotice: 'Ushbu bo‘limda hozircha chop etilgan takliflar yo‘q. Yozuvlarni boshqaruv paneli orqali qo‘shish mumkin.',
   },
   about: {
     whoKicker: '01. Biz kimmiz',
@@ -2368,7 +2408,9 @@ const uz: TranslationDictionary = {
     maxRateLabel: 'Maks. taxminiy narx',
     emptyTitle: 'Tanlangan filtrlarga mos mehmonxonalar topilmadi.',
     emptyBody:
-      'Mavjud namunalarni ko‘rish uchun qidiruv so‘zini, toifani yoki narx chegarasini o‘zgartiring.',
+      'Mavjud takliflarni ko‘rish uchun qidiruv so‘zini, toifani yoki narx chegarasini o‘zgartiring.',
+    catalogEmptyTitle: 'Mehmonxonalar hali qo‘shilmagan.',
+    catalogEmptyBody: 'VELLIONA bazasida chop etilgan mehmonxonalar bu yerda avtomatik ko‘rinadi.',
     resetFilters: 'Filtrlarni tiklash',
     sampleCategoriesTitle: 'Namuna toifalari',
     guestImpressionsTitle: 'Mehmonlar taassuroti (namuna)',
@@ -2411,6 +2453,8 @@ const uz: TranslationDictionary = {
     specialRequestsPlaceholder: 'Parhez talablari, bayramona istaklar...',
     emptyTitle: 'Tanlangan filtrlarga mos restoranlar topilmadi.',
     emptyBody: 'Boshqa restoranlarni ko‘rish uchun shahar, oshxona yoki narx darajasini o‘zgartiring.',
+    catalogEmptyTitle: 'Restoranlar hali qo‘shilmagan.',
+    catalogEmptyBody: 'VELLIONA bazasida chop etilgan restoranlar bu yerda avtomatik ko‘rinadi.',
     resetFilters: 'Filtrlarni tiklash',
   },
   destinationsPage: {
@@ -2420,12 +2464,19 @@ const uz: TranslationDictionary = {
     recommendedSeason: 'Tavsiya etilgan mavsum',
     curatedHighlights: 'Asosiy tavsiyalar',
     requestBespoke: 'Individual marshrut so‘rash',
-    sampleStaysIn: 'Namunaviy mehmonxonalar:',
-    sampleDiningIn: 'Namunaviy restoranlar:',
+    sampleStaysIn: 'Mehmonxonalar:',
+    sampleDiningIn: 'Restoranlar:',
+    emptyTitle: 'Ushbu mintaqa bo‘yicha yo‘nalishlar topilmadi.',
+    emptyBody: 'Chop etilgan qo‘llanmalarni ko‘rish uchun boshqa mintaqani tanlang.',
+    catalogEmptyTitle: 'Yo‘nalish qo‘llanmalari hali qo‘shilmagan.',
+    catalogEmptyBody: 'VELLIONA bazasida chop etilgan yo‘nalishlar bu yerda avtomatik ko‘rinadi.',
+    resetFilters: 'Barcha mintaqalar',
   },
   experiencesPage: {
     indicativeFrom: 'Taxminan dan',
     inquireBtn: 'So‘rash',
+    catalogEmptyNotice: 'Hozircha tayyor xizmat paketlari chop etilmagan, ammo quyida individual konsyerj so‘rovini yuborishingiz mumkin.',
+    generalConciergeOption: 'Individual konsyerj rejalashtirishi',
     formTitle: 'Maxsus sayohat xizmatini so‘rash',
     formSubtitle:
       'Kerakli xizmat, shahar va sanalarni kiriting. So‘rovlar sayohatlarni muvofiqlashtirish bo‘limi tomonidan ko‘rib chiqiladi.',
@@ -2607,7 +2658,7 @@ const uz: TranslationDictionary = {
     },
     sourceBadge: {
       firestore: 'Jonli Firestore',
-      sample: 'Namuna zaxira',
+      unavailable: 'Baza mavjud emas',
     },
     tabs: {
       overview: 'Umumiy ko‘rinish',
@@ -2691,6 +2742,7 @@ const uz: TranslationDictionary = {
       addExpBtn: 'Xizmat qo‘shish',
       updateExpBtn: 'Xizmatni yangilash',
       noExperiences: 'Katalogda hali maxsus xizmatlar yo‘q.',
+      emptyListNotice: 'Ma’lumotlar bazasida hozircha yozuvlar yo‘q. Yuqoridagi shakl orqali qo‘shing.',
       authorName: 'Muallif ismi',
       originCity: 'Shahar',
       travelContextLabel: 'Sayohat mazmuni',
@@ -2811,7 +2863,7 @@ const uz: TranslationDictionary = {
     aboutTitle: 'VELLIONA haqida',
     aboutSubtitle: 'Aniqlik va ishonch asosida qurilgan xalqaro sayohat texnologiyalari brendi.',
     hotelsTitle: 'Xalqaro mehmonxonalar',
-    hotelsSubtitle: 'Yevropa, Osiyo va Yaqin Sharqdagi namunaviy mehmonxonalarni ko‘ring.',
+    hotelsSubtitle: 'Yevropa, Osiyo va Yaqin Sharqdagi saralangan mehmonxonalarni ko‘ring.',
     restaurantsTitle: 'Xalqaro restoranlar',
     restaurantsSubtitle: 'Mashhur restoranlarni toping va stol band qilish so‘rovini yuboring.',
     destinationsTitle: 'Jahon yo‘nalishlari',
@@ -2835,8 +2887,8 @@ const uz: TranslationDictionary = {
     platformHeading: 'Platforma',
     companyHeading: 'Kompaniya',
     conciergeHeading: 'Konsyerj va kanallar',
-    rightsNote: 'VELLIONA. Brend rivojlanish bosqichidagi platforma.',
-    developmentNotice: 'Ta’minotchilar ulanmaguncha namunaviy ro‘yxatlar va namoyish jarayonlari ko‘rsatiladi.',
+    rightsNote: 'VELLIONA. Xalqaro mehmondo‘stlik platformasi.',
+    developmentNotice: 'Chop etilgan barcha takliflar va so‘rovlar to‘g‘ridan-to‘g‘ri jonli ma’lumotlar bazasi bilan sinxronlanadi.',
   },
 };
 

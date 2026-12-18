@@ -143,7 +143,7 @@ export const DestinationDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
                 >
                   <div>
                     <p className="text-xs text-[#25466B] mb-1">
-                      {hotel.cityLabel} · {t.labels.sampleHotelBadge}
+                      {hotel.cityLabel} · {hotel.categoryLabel}
                     </p>
                     <h3 className="font-serif text-2xl font-semibold text-[#101D35] mb-2">
                       {hotel.name}

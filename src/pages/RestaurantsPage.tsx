@@ -6,7 +6,7 @@ import { formatCurrencyAmount } from '../lib/currency';
 import { ImageWithFallback } from '../components/ImageWithFallback';
 
 export const RestaurantsPage: React.FC = () => {
-  const { restaurants, t, currency, language, navigate } = useVelliona();
+  const { restaurants, catalogLoading, t, currency, language, navigate } = useVelliona();
 
   const [cityQuery, setCityQuery] = useState('');
   const [date, setDate] = useState('2026-12-19');
@@ -47,10 +47,7 @@ export const RestaurantsPage: React.FC = () => {
           <h1 className="font-serif text-4xl sm:text-5xl font-semibold text-white mb-3">
             {t.pages.restaurantsTitle}
           </h1>
-          <p className="text-base text-[#B8C2D0] max-w-2xl mb-6">{t.pages.restaurantsSubtitle}</p>
-          <div className="bg-[#172943] border border-[#B8C2D0]/25 px-4 py-3 text-xs text-[#E8EBF0]">
-            {t.labels.sampleNotice}
-          </div>
+          <p className="text-base text-[#B8C2D0] max-w-2xl">{t.pages.restaurantsSubtitle}</p>
         </div>
       </section>
 
@@ -142,7 +139,18 @@ export const RestaurantsPage: React.FC = () => {
           </div>
         </div>
 
-        {filtered.length === 0 ? (
+        {catalogLoading && restaurants.length === 0 ? (
+          <div className="bg-white border border-[#B8C2D0]/50 p-12 text-center text-sm text-[#25466B]">
+            {t.adminPage.syncingText}
+          </div>
+        ) : restaurants.length === 0 ? (
+          <div className="bg-white border border-[#B8C2D0]/50 p-12 text-center">
+            <h2 className="font-serif text-2xl font-semibold text-[#101D35] mb-2">
+              {t.restaurantsPage.catalogEmptyTitle}
+            </h2>
+            <p className="text-sm text-[#172943]/80">{t.restaurantsPage.catalogEmptyBody}</p>
+          </div>
+        ) : filtered.length === 0 ? (
           <div className="bg-white border border-[#B8C2D0]/50 p-12 text-center">
             <h2 className="font-serif text-2xl font-semibold text-[#101D35] mb-2">
               {t.restaurantsPage.emptyTitle}
@@ -191,7 +199,7 @@ export const RestaurantsPage: React.FC = () => {
                   </div>
                   <div className="pt-4 border-t border-[#B8C2D0]/40 flex items-center justify-between gap-4">
                     <div>
-                      <p className="text-[11px] text-[#25466B]">{t.labels.sampleRestaurantBadge}</p>
+                      <p className="text-[11px] text-[#25466B]">{rest.cuisineLabel}</p>
                       <p className="text-sm font-semibold text-[#101D35] tabular-nums">
                         {formatCurrencyAmount(rest.averagePriceUsd, currency, language)}{' '}
                         <span className="text-xs font-normal text-[#172943]/75">

@@ -1,11 +1,5 @@
 import firebaseConfig from '../../firebase-applet-config.json';
-import {
-  DEFAULT_PLATFORM_CONFIG,
-  EXPERIENCE_SERVICES,
-  SAMPLE_DESTINATIONS,
-  SAMPLE_HOTELS,
-  SAMPLE_RESTAURANTS,
-} from '../data/catalog.ts';
+import { DEFAULT_PLATFORM_CONFIG } from '../data/catalog.ts';
 import type {
   DestinationGuide,
   ExperienceService,
@@ -14,7 +8,7 @@ import type {
   RestaurantListing,
 } from '../types/velliona.ts';
 
-export type CatalogDataSource = 'firebase' | 'demo';
+export type CatalogDataSource = 'firebase' | 'unavailable';
 
 export interface VellionaBotCatalog {
   destinations: DestinationGuide[];
@@ -53,7 +47,7 @@ interface FirestoreDocument {
   fields?: Record<string, FirestoreValue>;
 }
 
-const CACHE_TTL_MS = 60_000;
+const CACHE_TTL_MS = 15_000;
 let cachedCatalog: VellionaBotCatalog | null = null;
 
 export function clearBotCatalogCache(): void {
@@ -123,7 +117,7 @@ async function fetchFirestoreCollection<T>(
     });
     if (!res.ok) return null;
     const json = (await res.json()) as { documents?: FirestoreDocument[] };
-    if (!json.documents || json.documents.length === 0) return null;
+    if (!json.documents || json.documents.length === 0) return [];
 
     return json.documents.map((doc) => {
       const data = decodeFirestoreFields(doc.fields || {});
@@ -204,8 +198,6 @@ export async function loadVellionaBotCatalog(options?: {
       fetchPlatformConfigDoc(fetchImpl),
     ]);
 
-  const seeded = Boolean(remoteConfig?.catalogSeeded);
-
   const publishedHotels = (remoteHotels || []).filter(
     (h) => h && h.published !== false && typeof h.name === 'string' && typeof h.slug === 'string'
   );
@@ -219,27 +211,18 @@ export async function loadVellionaBotCatalog(options?: {
     (e) => e && e.published !== false && typeof e.title === 'string' && typeof e.slug === 'string'
   );
 
-  const hotels =
-    publishedHotels.length > 0 ? publishedHotels : SAMPLE_HOTELS;
-  const restaurants =
-    publishedRestaurants.length > 0 ? publishedRestaurants : SAMPLE_RESTAURANTS;
-  const destinations =
-    publishedDestinations.length > 0 ? publishedDestinations : SAMPLE_DESTINATIONS;
-  const experiences =
-    publishedExperiences.length > 0 ? publishedExperiences : EXPERIENCE_SERVICES;
-
   const catalog: VellionaBotCatalog = {
-    destinations,
-    hotels,
-    restaurants,
-    experiences,
+    destinations: publishedDestinations,
+    hotels: publishedHotels,
+    restaurants: publishedRestaurants,
+    experiences: publishedExperiences,
     platformConfig: remoteConfig || DEFAULT_PLATFORM_CONFIG,
     sources: {
-      destinations: remoteDestinations !== null || seeded ? 'firebase' : 'demo',
-      hotels: remoteHotels !== null || seeded ? 'firebase' : 'demo',
-      restaurants: remoteRestaurants !== null || seeded ? 'firebase' : 'demo',
-      experiences: remoteExperiences !== null || seeded ? 'firebase' : 'demo',
-      platformConfig: remoteConfig ? 'firebase' : 'demo',
+      destinations: remoteDestinations !== null ? 'firebase' : 'unavailable',
+      hotels: remoteHotels !== null ? 'firebase' : 'unavailable',
+      restaurants: remoteRestaurants !== null ? 'firebase' : 'unavailable',
+      experiences: remoteExperiences !== null ? 'firebase' : 'unavailable',
+      platformConfig: remoteConfig !== null ? 'firebase' : 'unavailable',
     },
     fetchedAt: now,
   };
@@ -265,7 +248,7 @@ export async function submitTelegramSupportInquiry(
     .toUpperCase()}`;
 
   if (!isFirebaseConfigured()) {
-    return { referenceCode, persisted: false, source: 'demo' };
+    return { referenceCode, persisted: false, source: 'unavailable' };
   }
 
   const inquiryId = `inq_tg_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
@@ -323,9 +306,9 @@ export async function submitTelegramSupportInquiry(
     if (res.ok) {
       return { referenceCode, persisted: true, source: 'firebase' };
     }
-    return { referenceCode, persisted: false, source: 'demo' };
+    return { referenceCode, persisted: false, source: 'unavailable' };
   } catch {
-    return { referenceCode, persisted: false, source: 'demo' };
+    return { referenceCode, persisted: false, source: 'unavailable' };
   }
 }
 

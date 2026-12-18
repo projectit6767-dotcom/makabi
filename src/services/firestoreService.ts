@@ -32,14 +32,7 @@ import {
   TestimonialRecord,
   UserProfile,
 } from '../types/velliona';
-import {
-  DEFAULT_PLATFORM_CONFIG,
-  EXPERIENCE_SERVICES,
-  SAMPLE_DESTINATIONS,
-  SAMPLE_HOTELS,
-  SAMPLE_RESTAURANTS,
-  SAMPLE_TESTIMONIALS,
-} from '../data/catalog';
+import { DEFAULT_PLATFORM_CONFIG } from '../data/catalog';
 
 const CATALOG_QUERY_LIMIT = 200;
 
@@ -272,7 +265,7 @@ export async function submitCustomerInquiry(
   }
 }
 
-// --- Public Catalog Loaders (Firestore Authoritative Once Seeded or Non-Empty) ---
+// --- Public Catalog Loaders (100% Firestore Authoritative — Zero Fake Data Fallback) ---
 
 export interface CatalogLoadResult {
   hotels: HotelListing[];
@@ -292,7 +285,7 @@ export async function loadPlatformConfigWithMeta(): Promise<{
   try {
     const snap = await getDoc(doc(db, 'platformConfig', 'public'));
     if (!snap.exists()) {
-      return { config: DEFAULT_PLATFORM_CONFIG, source: 'sample' };
+      return { config: DEFAULT_PLATFORM_CONFIG, source: 'firestore' };
     }
     const data = snap.data() as PlatformConfig;
     const telegramBotUrl =
@@ -308,7 +301,7 @@ export async function loadPlatformConfigWithMeta(): Promise<{
       source: 'firestore',
     };
   } catch {
-    return { config: DEFAULT_PLATFORM_CONFIG, source: 'sample' };
+    return { config: DEFAULT_PLATFORM_CONFIG, source: 'unavailable' };
   }
 }
 
@@ -317,79 +310,71 @@ export async function loadPlatformConfig(): Promise<PlatformConfig> {
   return res.config;
 }
 
-export async function loadHotels(catalogSeeded = false): Promise<{
+export async function loadHotels(): Promise<{
   items: HotelListing[];
   source: CatalogDataSource;
 }> {
   try {
     const snap = await getDocs(query(collection(db, 'hotels'), limit(CATALOG_QUERY_LIMIT)));
-    if (snap.empty && !catalogSeeded) {
-      return { items: SAMPLE_HOTELS, source: 'sample' };
-    }
     const remote = snap.docs
       .map((d) => ({ id: d.id, ...(d.data() as Omit<HotelListing, 'id'>) }))
       .filter((h) => h.published);
     return { items: remote, source: 'firestore' };
-  } catch {
-    return { items: SAMPLE_HOTELS, source: 'sample' };
+  } catch (err) {
+    console.error('[Firestore] Failed to load hotels:', err);
+    return { items: [], source: 'unavailable' };
   }
 }
 
-export async function loadRestaurants(catalogSeeded = false): Promise<{
+export async function loadRestaurants(): Promise<{
   items: RestaurantListing[];
   source: CatalogDataSource;
 }> {
   try {
     const snap = await getDocs(query(collection(db, 'restaurants'), limit(CATALOG_QUERY_LIMIT)));
-    if (snap.empty && !catalogSeeded) {
-      return { items: SAMPLE_RESTAURANTS, source: 'sample' };
-    }
     const remote = snap.docs
       .map((d) => ({ id: d.id, ...(d.data() as Omit<RestaurantListing, 'id'>) }))
       .filter((r) => r.published);
     return { items: remote, source: 'firestore' };
-  } catch {
-    return { items: SAMPLE_RESTAURANTS, source: 'sample' };
+  } catch (err) {
+    console.error('[Firestore] Failed to load restaurants:', err);
+    return { items: [], source: 'unavailable' };
   }
 }
 
-export async function loadDestinations(catalogSeeded = false): Promise<{
+export async function loadDestinations(): Promise<{
   items: DestinationGuide[];
   source: CatalogDataSource;
 }> {
   try {
     const snap = await getDocs(query(collection(db, 'destinations'), limit(CATALOG_QUERY_LIMIT)));
-    if (snap.empty && !catalogSeeded) {
-      return { items: SAMPLE_DESTINATIONS, source: 'sample' };
-    }
     const remote = snap.docs
       .map((d) => ({ id: d.id, ...(d.data() as Omit<DestinationGuide, 'id'>) }))
       .filter((d) => d.published);
     return { items: remote, source: 'firestore' };
-  } catch {
-    return { items: SAMPLE_DESTINATIONS, source: 'sample' };
+  } catch (err) {
+    console.error('[Firestore] Failed to load destinations:', err);
+    return { items: [], source: 'unavailable' };
   }
 }
 
-export async function loadExperiences(catalogSeeded = false): Promise<{
+export async function loadExperiences(): Promise<{
   items: ExperienceService[];
   source: CatalogDataSource;
 }> {
   try {
     const snap = await getDocs(query(collection(db, 'experiences'), limit(CATALOG_QUERY_LIMIT)));
-    if (snap.empty && !catalogSeeded) {
-      return { items: EXPERIENCE_SERVICES, source: 'sample' };
-    }
     const remote = snap.docs
       .map((d) => ({ id: d.id, ...(d.data() as Omit<ExperienceService, 'id'>) }))
       .filter((e) => e.published);
     return { items: remote, source: 'firestore' };
-  } catch {
-    return { items: EXPERIENCE_SERVICES, source: 'sample' };
+  } catch (err) {
+    console.error('[Firestore] Failed to load experiences:', err);
+    return { items: [], source: 'unavailable' };
   }
 }
 
-export async function loadTestimonials(catalogSeeded = false): Promise<{
+export async function loadTestimonials(): Promise<{
   items: TestimonialRecord[];
   source: CatalogDataSource;
 }> {
@@ -400,29 +385,26 @@ export async function loadTestimonials(catalogSeeded = false): Promise<{
       limit(CATALOG_QUERY_LIMIT)
     );
     const snap = await getDocs(q);
-    if (snap.empty && !catalogSeeded) {
-      return { items: SAMPLE_TESTIMONIALS, source: 'sample' };
-    }
     return {
       items: snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<TestimonialRecord, 'id'>) })),
       source: 'firestore',
     };
-  } catch {
-    return { items: SAMPLE_TESTIMONIALS, source: 'sample' };
+  } catch (err) {
+    console.error('[Firestore] Failed to load testimonials:', err);
+    return { items: [], source: 'unavailable' };
   }
 }
 
 export async function loadFullCatalog(): Promise<CatalogLoadResult> {
   const cfgRes = await loadPlatformConfigWithMeta();
-  const seeded = Boolean(cfgRes.config.catalogSeeded);
 
   const [hotelsRes, restaurantsRes, destinationsRes, experiencesRes, testimonialsRes] =
     await Promise.all([
-      loadHotels(seeded),
-      loadRestaurants(seeded),
-      loadDestinations(seeded),
-      loadExperiences(seeded),
-      loadTestimonials(seeded),
+      loadHotels(),
+      loadRestaurants(),
+      loadDestinations(),
+      loadExperiences(),
+      loadTestimonials(),
     ]);
 
   return {
@@ -440,7 +422,11 @@ export async function loadFullCatalog(): Promise<CatalogLoadResult> {
       testimonials: testimonialsRes.source,
       platformConfig: cfgRes.source,
     },
-    catalogSeeded: seeded,
+    catalogSeeded:
+      hotelsRes.items.length > 0 ||
+      restaurantsRes.items.length > 0 ||
+      destinationsRes.items.length > 0 ||
+      experiencesRes.items.length > 0,
   };
 }
 
@@ -829,26 +815,4 @@ export async function adminSavePlatformConfig(config: PlatformConfig): Promise<v
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, path);
   }
-}
-
-export async function adminSeedCatalogToFirestore(): Promise<void> {
-  for (const h of SAMPLE_HOTELS) {
-    await adminSaveHotel(h);
-  }
-  for (const r of SAMPLE_RESTAURANTS) {
-    await adminSaveRestaurant(r);
-  }
-  for (const d of SAMPLE_DESTINATIONS) {
-    await adminSaveDestination(d);
-  }
-  for (const e of EXPERIENCE_SERVICES) {
-    await adminSaveExperience(e);
-  }
-  for (const t of SAMPLE_TESTIMONIALS) {
-    await adminSaveTestimonial(t);
-  }
-  await adminSavePlatformConfig({
-    ...DEFAULT_PLATFORM_CONFIG,
-    catalogSeeded: true,
-  });
 }

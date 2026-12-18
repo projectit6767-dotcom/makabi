@@ -203,7 +203,7 @@ export interface PlatformConfig {
   updatedAt?: unknown;
 }
 
-export type CatalogDataSource = 'firestore' | 'sample';
+export type CatalogDataSource = 'firestore' | 'unavailable';
 
 export interface CatalogSources {
   hotels: CatalogDataSource;

@@ -153,7 +153,7 @@ export const RestaurantDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
               <div className="p-8">
                 <p className="text-xs text-[#25466B] mb-2">
                   {restaurant.cityLabel}, {restaurant.countryLabel} · {restaurant.cuisineLabel} ·{' '}
-                  {restaurant.priceCategory} · {t.labels.sampleRestaurantBadge}
+                  {restaurant.priceCategory}
                 </p>
                 <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-[#101D35] mb-4">
                   {restaurant.name}
@@ -192,21 +192,6 @@ export const RestaurantDetailPage: React.FC<{ slug: string }> = ({ slug }) => {
                   </div>
                 )}
               </div>
-            </div>
-
-            <div className="bg-white border border-[#B8C2D0]/50 p-8">
-              <div className="flex items-center justify-between mb-3">
-                <h2 className="font-serif text-2xl font-semibold text-[#101D35]">
-                  {t.restaurantsPage.sampleReviewsTitle}
-                </h2>
-                <span className="text-xs text-[#25466B] tabular-nums">
-                  {restaurant.rating.toFixed(1)} / 5.0
-                </span>
-              </div>
-              <p className="text-xs text-[#25466B] mb-4">{t.restaurantsPage.sampleReviewsNotice}</p>
-              <p className="text-sm text-[#172943]/85 border-t border-[#B8C2D0]/40 pt-4">
-                {t.restaurantsPage.sampleReviewQuote}
-              </p>
             </div>
           </div>
 

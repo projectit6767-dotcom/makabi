@@ -11,7 +11,7 @@ import { ImageWithFallback } from '../components/ImageWithFallback';
 import { HotelCategory } from '../types/velliona';
 
 export const HotelsPage: React.FC = () => {
-  const { hotels, t, currency, language, navigate } = useVelliona();
+  const { hotels, catalogLoading, t, currency, language, navigate } = useVelliona();
 
   const priceCeiling = useMemo(
     () => Math.max(1500, ...hotels.map((h) => Math.ceil((h.basePriceUsd || 0) / 50) * 50)),
@@ -73,10 +73,7 @@ export const HotelsPage: React.FC = () => {
           <h1 className="font-serif text-4xl sm:text-5xl font-semibold text-white mb-3">
             {t.pages.hotelsTitle}
           </h1>
-          <p className="text-base text-[#B8C2D0] max-w-2xl mb-6">{t.pages.hotelsSubtitle}</p>
-          <div className="bg-[#172943] border border-[#B8C2D0]/25 px-4 py-3 text-xs text-[#E8EBF0]">
-            {t.labels.sampleNotice}
-          </div>
+          <p className="text-base text-[#B8C2D0] max-w-2xl">{t.pages.hotelsSubtitle}</p>
         </div>
       </section>
 
@@ -219,7 +216,18 @@ export const HotelsPage: React.FC = () => {
         </div>
 
         {/* Results */}
-        {filteredHotels.length === 0 ? (
+        {catalogLoading && hotels.length === 0 ? (
+          <div className="bg-white border border-[#B8C2D0]/50 p-12 text-center text-sm text-[#25466B]">
+            {t.adminPage.syncingText}
+          </div>
+        ) : hotels.length === 0 ? (
+          <div className="bg-white border border-[#B8C2D0]/50 p-12 text-center">
+            <h2 className="font-serif text-2xl font-semibold text-[#101D35] mb-2">
+              {t.hotelsPage.catalogEmptyTitle}
+            </h2>
+            <p className="text-sm text-[#172943]/80">{t.hotelsPage.catalogEmptyBody}</p>
+          </div>
+        ) : filteredHotels.length === 0 ? (
           <div className="bg-white border border-[#B8C2D0]/50 p-12 text-center">
             <h2 className="font-serif text-2xl font-semibold text-[#101D35] mb-2">
               {t.hotelsPage.emptyTitle}
@@ -273,7 +281,7 @@ export const HotelsPage: React.FC = () => {
                   </div>
                   <div className="pt-4 border-t border-[#B8C2D0]/40 flex items-center justify-between gap-4">
                     <div>
-                      <p className="text-[11px] text-[#25466B]">{t.labels.sampleHotelBadge}</p>
+                      <p className="text-[11px] text-[#25466B]">{hotel.categoryLabel}</p>
                       <p className="text-base font-semibold text-[#101D35] tabular-nums">
                         {formatCurrencyAmount(hotel.basePriceUsd, currency, language)}{' '}
                         <span className="text-xs font-normal text-[#172943]/75">

@@ -9,6 +9,7 @@ import type { SupportedLanguage } from '../types/velliona.ts';
 import {
   loadVellionaBotCatalog,
   submitTelegramSupportInquiry,
+  type CatalogDataSource,
   type VellionaBotCatalog,
 } from './firebaseCatalog.ts';
 
@@ -100,9 +101,9 @@ export type TelegramApiSender = (
 
 interface BotCopyBundle {
   sourceFirebase: string;
-  sourceDemo: string;
+  sourceUnavailable: string;
   statusFirebase: string;
-  statusDemo: string;
+  statusUnavailable: string;
   welcomeLine: (name: string) => string;
   welcomeIntro: string;
   chooseSection: string;
@@ -117,6 +118,7 @@ interface BotCopyBundle {
   };
   destinations: {
     header: string;
+    empty: string;
     viewAll: string;
     openGuide: string;
     allBtn: string;
@@ -125,16 +127,17 @@ interface BotCopyBundle {
   };
   hotels: {
     header: string;
+    empty: string;
     viewAll: string;
     requestBtn: string;
     allBtn: string;
     ratesRooms: string;
     amenities: string;
     perNight: string;
-    sampleTag: string;
   };
   restaurants: {
     header: string;
+    empty: string;
     viewAll: string;
     requestBtn: string;
     allBtn: string;
@@ -143,16 +146,15 @@ interface BotCopyBundle {
     avgExp: string;
     perGuest: string;
     seating: string;
-    sampleTag: string;
   };
   experiences: {
     header: string;
+    empty: string;
     viewAll: string;
     requestBtn: string;
     allBtn: string;
     fromPrice: string;
     startingEstimate: string;
-    demoEstimate: string;
     highlights: string;
   };
   support: {
@@ -162,7 +164,7 @@ interface BotCopyBundle {
     prompt: string;
     openContact: string;
     persisted: string;
-    demoSaved: string;
+    unavailableSaved: string;
     receivedTitle: string;
     referenceLabel: string;
     visitContact: string;
@@ -171,10 +173,10 @@ interface BotCopyBundle {
 
 const BOT_COPY: Record<SupportedLanguage, BotCopyBundle> = {
   en: {
-    sourceFirebase: 'Source: Connected VELLIONA Firebase catalog',
-    sourceDemo: 'Demo / Sample Data · Request-only until live supplier APIs are connected',
-    statusFirebase: 'Connected to VELLIONA Firebase backend (sample listings clearly marked).',
-    statusDemo: 'Demo catalog mode active (live supplier integrations not configured yet).',
+    sourceFirebase: 'Source: Live VELLIONA Firebase database',
+    sourceUnavailable: 'VELLIONA database is temporarily unavailable. Please try again shortly.',
+    statusFirebase: 'Connected to live VELLIONA Firebase database.',
+    statusUnavailable: 'VELLIONA database is temporarily unavailable. Please try again shortly.',
     welcomeLine: (name) => `Welcome, ${name}.`,
     welcomeIntro:
       'Explore international destinations, curated hotels, distinguished restaurants, bespoke travel experiences, or reach VELLIONA concierge support.',
@@ -190,6 +192,7 @@ const BOT_COPY: Record<SupportedLanguage, BotCopyBundle> = {
     },
     destinations: {
       header: '<b>Explore Destinations</b>',
+      empty: 'No published destinations are currently in the database.',
       viewAll: 'View All Destinations on Web',
       openGuide: 'Open Destination Guide',
       allBtn: '← All Destinations',
@@ -198,16 +201,17 @@ const BOT_COPY: Record<SupportedLanguage, BotCopyBundle> = {
     },
     hotels: {
       header: '<b>Curated Hotels</b>',
+      empty: 'No published hotels are currently in the database.',
       viewAll: 'Browse Hotels on Web',
       requestBtn: 'Request Stay on VELLIONA Web',
       allBtn: '← All Hotels',
       ratesRooms: 'Rates & Rooms:',
       amenities: 'Amenities:',
       perNight: 'night',
-      sampleTag: '[Demo / Sample Listing · Request Only]',
     },
     restaurants: {
       header: '<b>Distinguished Restaurants</b>',
+      empty: 'No published restaurants are currently in the database.',
       viewAll: 'Browse Restaurants on Web',
       requestBtn: 'Request Table on VELLIONA Web',
       allBtn: '← All Restaurants',
@@ -216,16 +220,15 @@ const BOT_COPY: Record<SupportedLanguage, BotCopyBundle> = {
       avgExp: 'Average Experience:',
       perGuest: 'per guest',
       seating: 'Seating Options:',
-      sampleTag: '[Demo / Sample Listing · Request Only]',
     },
     experiences: {
       header: '<b>Travel Experiences & Concierge Services</b>',
+      empty: 'No published experiences are currently in the database.',
       viewAll: 'Explore All Experiences on Web',
       requestBtn: 'Request Experience on Web',
       allBtn: '← All Experiences',
       fromPrice: 'From',
       startingEstimate: 'Starting Estimate:',
-      demoEstimate: '[Demo Estimate]',
       highlights: 'Included Highlights:',
     },
     support: {
@@ -236,7 +239,8 @@ const BOT_COPY: Record<SupportedLanguage, BotCopyBundle> = {
         'Reply with your travel question or booking request now (or send <code>/support Your message</code>) and we will log a support reference for you.',
       openContact: 'Open Contact Page on Web',
       persisted: 'Saved to VELLIONA Firebase support queue.',
-      demoSaved: 'Demo confirmation: logged in demo mode (live concierge desk not configured yet).',
+      unavailableSaved:
+        'Database temporarily unreachable—your request was not saved automatically. Please contact us via email or the website Contact page.',
       receivedTitle: 'Support Inquiry Received',
       referenceLabel: 'Reference:',
       visitContact: 'Visit Contact Page',
@@ -244,9 +248,9 @@ const BOT_COPY: Record<SupportedLanguage, BotCopyBundle> = {
   },
   ru: {
     sourceFirebase: 'Источник: база данных VELLIONA (Firebase)',
-    sourceDemo: 'Демо-данные / образцы каталога (запрос подтверждения, без онлайн-оплаты)',
-    statusFirebase: 'Подключено к каталогу Firebase VELLIONA (все образцы с пометкой).',
-    statusDemo: 'Режим демонстрационного каталога (живые поставщики пока не подключены).',
+    sourceUnavailable: 'База данных VELLIONA временно недоступна. Пожалуйста, попробуйте позже.',
+    statusFirebase: 'Подключено к живой базе данных VELLIONA (Firebase).',
+    statusUnavailable: 'База данных VELLIONA временно недоступна. Пожалуйста, попробуйте позже.',
     welcomeLine: (name) => `Добро пожаловать, ${name}.`,
     welcomeIntro:
       'Я помогу вам изучить избранные направления, отели, рестораны, персональные сервисы путешествий и связаться с поддержкой VELLIONA.',
@@ -262,6 +266,7 @@ const BOT_COPY: Record<SupportedLanguage, BotCopyBundle> = {
     },
     destinations: {
       header: '<b>Направления VELLIONA</b>',
+      empty: 'В базе данных пока нет опубликованных направлений.',
       viewAll: 'Все направления на сайте',
       openGuide: 'Открыть гид на сайте',
       allBtn: '← Все направления',
@@ -270,16 +275,17 @@ const BOT_COPY: Record<SupportedLanguage, BotCopyBundle> = {
     },
     hotels: {
       header: '<b>Избранные отели VELLIONA</b>',
+      empty: 'В базе данных пока нет опубликованных отелей.',
       viewAll: 'Все отели на сайте',
       requestBtn: 'Запросить бронирование на сайте',
       allBtn: '← Все отели',
       ratesRooms: 'Номера и тарифы:',
       amenities: 'Удобства:',
       perNight: 'ночь',
-      sampleTag: '[Демо / Образец · По запросу]',
     },
     restaurants: {
       header: '<b>Рестораны VELLIONA</b>',
+      empty: 'В базе данных пока нет опубликованных ресторанов.',
       viewAll: 'Все рестораны на сайте',
       requestBtn: 'Запросить столик на сайте',
       allBtn: '← Все рестораны',
@@ -288,16 +294,15 @@ const BOT_COPY: Record<SupportedLanguage, BotCopyBundle> = {
       avgExp: 'Средний счёт:',
       perGuest: 'на гостя',
       seating: 'Варианты посадки:',
-      sampleTag: '[Демо / Образец · По запросу]',
     },
     experiences: {
       header: '<b>Сервисы и впечатления VELLIONA</b>',
+      empty: 'В базе данных пока нет опубликованных услуг и впечатлений.',
       viewAll: 'Все услуги на сайте',
       requestBtn: 'Запросить сервис на сайте',
       allBtn: '← Все впечатления',
       fromPrice: 'От',
       startingEstimate: 'Ориентировочно от:',
-      demoEstimate: '[Демо-оценка]',
       highlights: 'Что включено:',
     },
     support: {
@@ -307,8 +312,9 @@ const BOT_COPY: Record<SupportedLanguage, BotCopyBundle> = {
       prompt:
         'Отправьте сообщение прямо сейчас (или используйте команду <code>/support Ваш вопрос</code>), и мы зарегистрируем обращение для команды VELLIONA.',
       openContact: 'Форма контактов на сайте',
-      persisted: 'Обращение сохранено в системе VELLIONA Firebase.',
-      demoSaved: 'Демо-подтверждение: запись сформирована в демонстрационном режиме.',
+      persisted: 'Обращение сохранено в базе данных VELLIONA Firebase.',
+      unavailableSaved:
+        'База данных временно недоступна — не удалось сохранить обращение автоматически. Пожалуйста, напишите нам на почту или через страницу контактов на сайте.',
       receivedTitle: 'Запрос принят',
       referenceLabel: 'Номер обращения:',
       visitContact: 'Открыть контакты на сайте',
@@ -316,9 +322,9 @@ const BOT_COPY: Record<SupportedLanguage, BotCopyBundle> = {
   },
   uz: {
     sourceFirebase: 'Manba: VELLIONA ma’lumotlar bazasi (Firebase)',
-    sourceDemo: 'Demo / namunaviy ma’lumotlar (so‘rov asosida, onlayn to‘lovsiz)',
-    statusFirebase: 'VELLIONA Firebase katalogiga ulangan (namunaviy e’lonlar belgilangan).',
-    statusDemo: 'Demo katalog rejimi (jonli hamkor API hali ulanmagan).',
+    sourceUnavailable: 'VELLIONA ma’lumotlar bazasi vaqtincha mavjud emas. Birozdan so‘ng qayta urinib ko‘ring.',
+    statusFirebase: 'Jonli VELLIONA Firebase ma’lumotlar bazasiga ulangan.',
+    statusUnavailable: 'VELLIONA ma’lumotlar bazasi vaqtincha mavjud emas. Birozdan so‘ng qayta urinib ko‘ring.',
     welcomeLine: (name) => `Xush kelibsiz, ${name}.`,
     welcomeIntro:
       'Men sizga VELLIONA’ning saralangan yo‘nalishlari, mehmonxonalari, restoranlari, sayohat xizmatlari va qo‘llab-quvvatlash xizmatini ko‘rishda yordam beraman.',
@@ -334,6 +340,7 @@ const BOT_COPY: Record<SupportedLanguage, BotCopyBundle> = {
     },
     destinations: {
       header: '<b>VELLIONA yo‘nalishlari</b>',
+      empty: 'Ma’lumotlar bazasida hozircha e’lon qilingan yo‘nalishlar yo‘q.',
       viewAll: 'Saytda barcha yo‘nalishlar',
       openGuide: 'Saytda yo‘riqnomani ochish',
       allBtn: '← Barcha yo‘nalishlar',
@@ -342,16 +349,17 @@ const BOT_COPY: Record<SupportedLanguage, BotCopyBundle> = {
     },
     hotels: {
       header: '<b>VELLIONA saralangan mehmonxonalari</b>',
+      empty: 'Ma’lumotlar bazasida hozircha e’lon qilingan mehmonxonalar yo‘q.',
       viewAll: 'Saytda barcha mehmonxonalar',
       requestBtn: 'Saytda band qilish so‘rovi',
       allBtn: '← Barcha mehmonxonalar',
       ratesRooms: 'Xonalar va narxlar:',
       amenities: 'Qulayliklar:',
       perNight: 'kecha',
-      sampleTag: '[Demo / Namuna · So‘rov asosida]',
     },
     restaurants: {
       header: '<b>VELLIONA restoranlari</b>',
+      empty: 'Ma’lumotlar bazasida hozircha e’lon qilingan restoranlar yo‘q.',
       viewAll: 'Saytda barcha restoranlar',
       requestBtn: 'Saytda stol band qilish',
       allBtn: '← Barcha restoranlar',
@@ -360,16 +368,15 @@ const BOT_COPY: Record<SupportedLanguage, BotCopyBundle> = {
       avgExp: 'O‘rtacha hisob:',
       perGuest: 'har bir mehmon uchun',
       seating: 'Joy variantlari:',
-      sampleTag: '[Demo / Namuna · So‘rov asosida]',
     },
     experiences: {
       header: '<b>VELLIONA sayohat xizmatlari va tajribalari</b>',
+      empty: 'Ma’lumotlar bazasida hozircha e’lon qilingan xizmatlar yo‘q.',
       viewAll: 'Saytda barcha xizmatlar',
       requestBtn: 'Saytda xizmat so‘rash',
       allBtn: '← Barcha tajribalar',
       fromPrice: 'Dan',
       startingEstimate: 'Boshlang‘ich baho:',
-      demoEstimate: '[Demo baho]',
       highlights: 'Dastur tarkibi:',
     },
     support: {
@@ -379,18 +386,19 @@ const BOT_COPY: Record<SupportedLanguage, BotCopyBundle> = {
       prompt:
         'Hozir xabar yozib yuboring (yoki <code>/support Savolingiz</code> buyrug‘idan foydalaning) — murojaatingiz VELLIONA jamoasiga yo‘naltiriladi.',
       openContact: 'Saytdagi aloqa shakli',
-      persisted: 'Murojaat VELLIONA Firebase tizimida saqlandi.',
-      demoSaved: 'Demo tasdiq: murojaat namunaviy rejimda qayd etildi.',
+      persisted: 'Murojaat VELLIONA Firebase bazasida saqlandi.',
+      unavailableSaved:
+        'Ma’lumotlar bazasiga vaqtincha ulanib bo‘lmadi — murojaat avtomatik saqlanmadi. Iltimos, pochta yoki saytdagi aloqa sahifasi orqali bog‘laning.',
       receivedTitle: 'Murojaatingiz qabul qilindi',
       referenceLabel: 'Murojaat raqami:',
       visitContact: 'Saytda aloqa sahifasi',
     },
   },
   es: {
-    sourceFirebase: 'Fuente: Catálogo conectado de VELLIONA en Firebase',
-    sourceDemo: 'Datos de muestra / demostración · Solo bajo solicitud, sin cobros en línea',
-    statusFirebase: 'Conectado al catálogo Firebase de VELLIONA (ejemplos señalizados).',
-    statusDemo: 'Modo catálogo de demostración activo (sin proveedores en vivo aún).',
+    sourceFirebase: 'Fuente: Base de datos en vivo de VELLIONA en Firebase',
+    sourceUnavailable: 'La base de datos de VELLIONA no está disponible temporalmente. Inténtelo de nuevo en breve.',
+    statusFirebase: 'Conectado a la base de datos en vivo de VELLIONA Firebase.',
+    statusUnavailable: 'La base de datos de VELLIONA no está disponible temporalmente.',
     welcomeLine: (name) => `Bienvenido, ${name}.`,
     welcomeIntro:
       'Explore destinos internacionales, hoteles selectos, restaurantes distinguidos, experiencias de viaje a medida o contacte con el concierge de VELLIONA.',
@@ -406,6 +414,7 @@ const BOT_COPY: Record<SupportedLanguage, BotCopyBundle> = {
     },
     destinations: {
       header: '<b>Explorar Destinos</b>',
+      empty: 'Aún no hay destinos publicados en la base de datos.',
       viewAll: 'Ver todos los destinos en la web',
       openGuide: 'Abrir guía del destino',
       allBtn: '← Todos los destinos',
@@ -414,16 +423,17 @@ const BOT_COPY: Record<SupportedLanguage, BotCopyBundle> = {
     },
     hotels: {
       header: '<b>Hoteles Selectos</b>',
+      empty: 'Aún no hay hoteles publicados en la base de datos.',
       viewAll: 'Ver hoteles en la web',
       requestBtn: 'Solicitar estancia en VELLIONA',
       allBtn: '← Todos los hoteles',
       ratesRooms: 'Tarifas y habitaciones:',
       amenities: 'Servicios:',
       perNight: 'noche',
-      sampleTag: '[Ejemplo / Muestra · Bajo solicitud]',
     },
     restaurants: {
       header: '<b>Restaurantes Distinguidos</b>',
+      empty: 'Aún no hay restaurantes publicados en la base de datos.',
       viewAll: 'Ver restaurantes en la web',
       requestBtn: 'Solicitar mesa en VELLIONA',
       allBtn: '← Todos los restaurantes',
@@ -432,16 +442,15 @@ const BOT_COPY: Record<SupportedLanguage, BotCopyBundle> = {
       avgExp: 'Experiencia media:',
       perGuest: 'por comensal',
       seating: 'Opciones de mesa:',
-      sampleTag: '[Ejemplo / Muestra · Bajo solicitud]',
     },
     experiences: {
       header: '<b>Experiencias de Viaje y Concierge</b>',
+      empty: 'Aún no hay experiencias publicadas en la base de datos.',
       viewAll: 'Explorar experiencias en la web',
       requestBtn: 'Solicitar servicio en la web',
       allBtn: '← Todas las experiencias',
       fromPrice: 'Desde',
       startingEstimate: 'Estimación inicial:',
-      demoEstimate: '[Estimación demo]',
       highlights: 'Incluye:',
     },
     support: {
@@ -452,17 +461,18 @@ const BOT_COPY: Record<SupportedLanguage, BotCopyBundle> = {
         'Escriba ahora su consulta de viaje (o envíe <code>/support Su mensaje</code>) y registraremos una referencia para el equipo de VELLIONA.',
       openContact: 'Abrir página de contacto',
       persisted: 'Guardado en la cola de soporte Firebase de VELLIONA.',
-      demoSaved: 'Confirmación demo: registrado en modo de demostración.',
+      unavailableSaved:
+        'Base de datos temporalmente inaccesible; su solicitud no pudo guardarse automáticamente. Escríbanos por correo o mediante la página de Contacto.',
       receivedTitle: 'Consulta recibida',
       referenceLabel: 'Referencia:',
       visitContact: 'Ir a Contacto',
     },
   },
   fr: {
-    sourceFirebase: 'Source : Catalogue Firebase VELLIONA connecté',
-    sourceDemo: 'Données de démonstration · Sur demande uniquement, sans paiement en ligne',
-    statusFirebase: 'Connecté au catalogue Firebase VELLIONA (exemples signalés).',
-    statusDemo: 'Mode catalogue de démonstration actif (fournisseurs en direct non connectés).',
+    sourceFirebase: 'Source : Base de données Firebase VELLIONA en direct',
+    sourceUnavailable: 'La base de données VELLIONA est temporairement indisponible. Veuillez réessayer plus tard.',
+    statusFirebase: 'Connecté à la base de données Firebase VELLIONA en direct.',
+    statusUnavailable: 'La base de données VELLIONA est temporairement indisponible.',
     welcomeLine: (name) => `Bienvenue, ${name}.`,
     welcomeIntro:
       'Découvrez nos destinations internationales, hôtels d’exception, tables réputées, expériences sur mesure ou contactez la conciergerie VELLIONA.',
@@ -478,6 +488,7 @@ const BOT_COPY: Record<SupportedLanguage, BotCopyBundle> = {
     },
     destinations: {
       header: '<b>Explorer les Destinations</b>',
+      empty: 'Aucune destination publiée n’est actuellement disponible dans la base de données.',
       viewAll: 'Voir toutes les destinations sur le site',
       openGuide: 'Ouvrir le guide de destination',
       allBtn: '← Toutes les destinations',
@@ -486,16 +497,17 @@ const BOT_COPY: Record<SupportedLanguage, BotCopyBundle> = {
     },
     hotels: {
       header: '<b>Hôtels Sélectionnés</b>',
+      empty: 'Aucun hôtel publié n’est actuellement disponible dans la base de données.',
       viewAll: 'Parcourir les hôtels sur le site',
       requestBtn: 'Demander un séjour sur VELLIONA',
       allBtn: '← Tous les hôtels',
       ratesRooms: 'Chambres et tarifs :',
       amenities: 'Prestations :',
       perNight: 'nuit',
-      sampleTag: '[Exemple / Démonstration · Sur demande]',
     },
     restaurants: {
       header: '<b>Tables d’Exception</b>',
+      empty: 'Aucun restaurant publié n’est actuellement disponible dans la base de données.',
       viewAll: 'Parcourir les restaurants sur le site',
       requestBtn: 'Demander une table sur VELLIONA',
       allBtn: '← Tous les restaurants',
@@ -504,16 +516,15 @@ const BOT_COPY: Record<SupportedLanguage, BotCopyBundle> = {
       avgExp: 'Budget moyen :',
       perGuest: 'par convive',
       seating: 'Espaces disponibles :',
-      sampleTag: '[Exemple / Démonstration · Sur demande]',
     },
     experiences: {
       header: '<b>Expériences & Conciergerie</b>',
+      empty: 'Aucune expérience publiée n’est actuellement disponible dans la base de données.',
       viewAll: 'Voir toutes les expériences sur le site',
       requestBtn: 'Demander ce service sur le site',
       allBtn: '← Toutes les expériences',
       fromPrice: 'À partir de',
       startingEstimate: 'Estimation dès :',
-      demoEstimate: '[Estimation démo]',
       highlights: 'Points inclus :',
     },
     support: {
@@ -524,17 +535,18 @@ const BOT_COPY: Record<SupportedLanguage, BotCopyBundle> = {
         'Répondez directement avec votre question (ou envoyez <code>/support Votre message</code>) pour enregistrer une demande auprès de l’équipe VELLIONA.',
       openContact: 'Ouvrir la page Contact',
       persisted: 'Enregistré dans la file d’assistance Firebase VELLIONA.',
-      demoSaved: 'Confirmation démo : demande enregistrée en mode démonstration.',
+      unavailableSaved:
+        'Base de données temporairement inaccessible : votre demande n’a pas pu être enregistrée automatiquement. Contactez-nous par e-mail ou via la page Contact.',
       receivedTitle: 'Demande reçue',
       referenceLabel: 'Référence :',
       visitContact: 'Visiter la page Contact',
     },
   },
   ar: {
-    sourceFirebase: 'المصدر: قاعدة بيانات VELLIONA Firebase المتصلة',
-    sourceDemo: 'بيانات نموذجية للعرض · الحجز بالطلب فقط دون دفع إلكتروني',
-    statusFirebase: 'متصل بقاعدة بيانات VELLIONA Firebase (القوائم التجريبية موضحة).',
-    statusDemo: 'وضع الكتالوج التجريبي نشط (لم يتم ربط المزودين المباشرين بعد).',
+    sourceFirebase: 'المصدر: قاعدة بيانات VELLIONA Firebase المباشرة',
+    sourceUnavailable: 'قاعدة بيانات VELLIONA غير متاحة مؤقتاً. يرجى المحاولة بعد قليل.',
+    statusFirebase: 'متصل بقاعدة بيانات VELLIONA Firebase المباشرة.',
+    statusUnavailable: 'قاعدة بيانات VELLIONA غير متاحة مؤقتاً.',
     welcomeLine: (name) => `مرحباً بك، ${name}.`,
     welcomeIntro:
       'استكشف الوجهات الدولية والفنادق المختارة والمطاعم الراقية وتجارب السفر المخصصة، أو تواصل مع خدمة كونسيرج VELLIONA.',
@@ -550,6 +562,7 @@ const BOT_COPY: Record<SupportedLanguage, BotCopyBundle> = {
     },
     destinations: {
       header: '<b>استكشاف الوجهات</b>',
+      empty: 'لا توجد وجهات منشورة في قاعدة البيانات حالياً.',
       viewAll: 'عرض جميع الوجهات على الموقع',
       openGuide: 'فتح دليل الوجهة',
       allBtn: '← جميع الوجهات',
@@ -558,16 +571,17 @@ const BOT_COPY: Record<SupportedLanguage, BotCopyBundle> = {
     },
     hotels: {
       header: '<b>فنادق مختارة</b>',
+      empty: 'لا توجد فنادق منشورة في قاعدة البيانات حالياً.',
       viewAll: 'تصفح الفنادق على الموقع',
       requestBtn: 'طلب إقامة عبر موقع VELLIONA',
       allBtn: '← جميع الفنادق',
       ratesRooms: 'الغرف والأسعار:',
       amenities: 'المرافق:',
       perNight: 'ليلة',
-      sampleTag: '[قائمة نموذجية · بالطلب فقط]',
     },
     restaurants: {
       header: '<b>مطاعم متميزة</b>',
+      empty: 'لا توجد مطاعم منشورة في قاعدة البيانات حالياً.',
       viewAll: 'تصفح المطاعم على الموقع',
       requestBtn: 'طلب طاولة عبر موقع VELLIONA',
       allBtn: '← جميع المطاعم',
@@ -576,16 +590,15 @@ const BOT_COPY: Record<SupportedLanguage, BotCopyBundle> = {
       avgExp: 'متوسط التجربة:',
       perGuest: 'للضيف الواحد',
       seating: 'خيارات الجلوس:',
-      sampleTag: '[قائمة نموذجية · بالطلب فقط]',
     },
     experiences: {
       header: '<b>تجارب السفر وخدمات الكونسيرج</b>',
+      empty: 'لا توجد تجارب منشورة في قاعدة البيانات حالياً.',
       viewAll: 'استكشاف جميع التجارب على الموقع',
       requestBtn: 'طلب الخدمة عبر الموقع',
       allBtn: '← جميع التجارب',
       fromPrice: 'ابتداءً من',
       startingEstimate: 'التقدير المبدئي:',
-      demoEstimate: '[تقدير تجريبي]',
       highlights: 'المشمول في الخدمة:',
     },
     support: {
@@ -596,17 +609,18 @@ const BOT_COPY: Record<SupportedLanguage, BotCopyBundle> = {
         'أرسل سؤالك أو طلب السفر الآن (أو أرسل <code>/support رسالتك</code>) وسنقوم بتسجيل مرجع لطلبك.',
       openContact: 'فتح صفحة التواصل على الموقع',
       persisted: 'تم الحفظ في قائمة دعم VELLIONA Firebase.',
-      demoSaved: 'تأكيد تجريبي: تم التسجيل في الوضع التجريبي.',
+      unavailableSaved:
+        'تعذر الوصول إلى قاعدة البيانات مؤقتاً ولم يتم حفظ الطلب تلقائياً. يرجى مراسلتنا عبر البريد الإلكتروني أو صفحة التواصل.',
       receivedTitle: 'تم استلام طلب الدعم',
       referenceLabel: 'المرجع:',
       visitContact: 'زيارة صفحة التواصل',
     },
   },
   zh: {
-    sourceFirebase: '数据来源：已连接的 VELLIONA Firebase 云端目录',
-    sourceDemo: '演示示例数据 · 仅支持提交申请，不进行在线收款',
-    statusFirebase: '已连接 VELLIONA Firebase 后端（示例房源与餐厅已清晰标注）。',
-    statusDemo: '当前为演示目录模式（尚未接入实时供应商接口）。',
+    sourceFirebase: '数据来源：VELLIONA Firebase 实时数据库',
+    sourceUnavailable: 'VELLIONA 数据库暂时不可用，请稍后重试。',
+    statusFirebase: '已连接至 VELLIONA Firebase 实时数据库。',
+    statusUnavailable: 'VELLIONA 数据库暂时不可用，请稍后重试。',
     welcomeLine: (name) => `欢迎您，${name}。`,
     welcomeIntro:
       '为您探索全球精选目的地、奢华酒店、名厨餐厅与高定旅行服务，或随时联系 VELLIONA 礼宾支持团队。',
@@ -622,6 +636,7 @@ const BOT_COPY: Record<SupportedLanguage, BotCopyBundle> = {
     },
     destinations: {
       header: '<b>探索全球目的地</b>',
+      empty: '数据库中暂无已发布的目的地。',
       viewAll: '在官网查看全部目的地',
       openGuide: '打开目的地指南',
       allBtn: '← 返回全部目的地',
@@ -630,16 +645,17 @@ const BOT_COPY: Record<SupportedLanguage, BotCopyBundle> = {
     },
     hotels: {
       header: '<b>VELLIONA 精选酒店</b>',
+      empty: '数据库中暂无已发布的酒店。',
       viewAll: '在官网浏览全部酒店',
       requestBtn: '在官网提交入住申请',
       allBtn: '← 返回全部酒店',
       ratesRooms: '房型与参考房价：',
       amenities: '酒店礼遇与设施：',
       perNight: '晚',
-      sampleTag: '[演示示例 · 仅限提交申请]',
     },
     restaurants: {
       header: '<b>VELLIONA 臻选餐厅</b>',
+      empty: '数据库中暂无已发布的餐厅。',
       viewAll: '在官网浏览全部餐厅',
       requestBtn: '在官网提交订座申请',
       allBtn: '← 返回全部餐厅',
@@ -648,16 +664,15 @@ const BOT_COPY: Record<SupportedLanguage, BotCopyBundle> = {
       avgExp: '人均参考：',
       perGuest: '每位宾客',
       seating: '可选座席区域：',
-      sampleTag: '[演示示例 · 仅限提交申请]',
     },
     experiences: {
       header: '<b>定制旅行体验与礼宾服务</b>',
+      empty: '数据库中暂无已发布的旅行体验。',
       viewAll: '在官网浏览全部体验',
       requestBtn: '在官网提交服务申请',
       allBtn: '← 返回全部体验',
       fromPrice: '起价',
       startingEstimate: '起步参考估算：',
-      demoEstimate: '[演示参考价]',
       highlights: '服务包含亮点：',
     },
     support: {
@@ -668,7 +683,8 @@ const BOT_COPY: Record<SupportedLanguage, BotCopyBundle> = {
         '请直接回复您的出行问题或预订需求（或发送 <code>/support 您的留言</code>），我们将为您登记专属咨询编号。',
       openContact: '打开官网联系页面',
       persisted: '已保存至 VELLIONA Firebase 支持队列。',
-      demoSaved: '演示确认：当前已在演示模式下登记您的咨询。',
+      unavailableSaved:
+        '数据库暂时无法连接，未能自动保存您的咨询。请通过电子邮件或官网联系页面提交请求。',
       receivedTitle: '已收到您的咨询',
       referenceLabel: '咨询编号：',
       visitContact: '访问官网联系页',
@@ -779,16 +795,9 @@ export function createTelegramApiSender(
   };
 }
 
-function getSourceNotice(
-  source: 'firebase' | 'demo',
-  lang: SupportedLanguage,
-  isSampleListing = true
-): string {
+function getSourceNotice(source: CatalogDataSource, lang: SupportedLanguage): string {
   const copy = BOT_COPY[lang] || BOT_COPY.en;
-  if (source === 'firebase' && !isSampleListing) {
-    return copy.sourceFirebase;
-  }
-  return copy.sourceDemo;
+  return source === 'firebase' ? copy.sourceFirebase : copy.sourceUnavailable;
 }
 
 function buildMainMenuMarkup(baseUrl: string, lang: SupportedLanguage): TelegramReplyMarkup {
@@ -835,9 +844,10 @@ function renderWelcomeView(
   const hasLiveFirebase =
     catalog.sources.hotels === 'firebase' ||
     catalog.sources.destinations === 'firebase' ||
-    catalog.sources.restaurants === 'firebase';
+    catalog.sources.restaurants === 'firebase' ||
+    catalog.sources.experiences === 'firebase';
 
-  const statusLine = hasLiveFirebase ? copy.statusFirebase : copy.statusDemo;
+  const statusLine = hasLiveFirebase ? copy.statusFirebase : copy.statusUnavailable;
 
   const text = [
     `<b>${BOT_DISPLAY_NAME}</b>`,
@@ -863,15 +873,24 @@ function renderDestinationsList(
   baseUrl: string
 ): { text: string; reply_markup: TelegramReplyMarkup } {
   const copy = BOT_COPY[lang] || BOT_COPY.en;
+  const footerNotice = escapeTelegramHtml(getSourceNotice(catalog.sources.destinations, lang));
+
+  if (catalog.destinations.length === 0) {
+    return {
+      text: `${copy.destinations.header}\n\n${escapeTelegramHtml(copy.destinations.empty)}\n\n<i>${footerNotice}</i>`,
+      reply_markup: {
+        inline_keyboard: [
+          [{ text: copy.destinations.viewAll, url: `${baseUrl}/destinations` }],
+          buildBackButtonRow(lang),
+        ],
+      },
+    };
+  }
 
   const lines = catalog.destinations.slice(0, 8).map((dest, idx) => {
     const loc = getLocalizedDestination(dest, lang);
     return `${idx + 1}. <b>${escapeTelegramHtml(loc.displayName)}</b> (${escapeTelegramHtml(loc.countryLabel)})\n   <i>${escapeTelegramHtml(loc.tagline)}</i>`;
   });
-
-  const footerNotice = escapeTelegramHtml(
-    getSourceNotice(catalog.sources.destinations, lang, catalog.sources.destinations === 'demo')
-  );
 
   const buttons: TelegramInlineButton[][] = catalog.destinations.slice(0, 8).map((dest) => {
     const loc = getLocalizedDestination(dest, lang);
@@ -904,7 +923,10 @@ function renderDestinationDetail(
   baseUrl: string
 ): { text: string; reply_markup: TelegramReplyMarkup } {
   const copy = BOT_COPY[lang] || BOT_COPY.en;
-  const dest = catalog.destinations.find((d) => d.slug === slug) || catalog.destinations[0];
+  const dest = catalog.destinations.find((d) => d.slug === slug);
+  if (!dest) {
+    return renderDestinationsList(catalog, lang, baseUrl);
+  }
   const loc = getLocalizedDestination(dest, lang);
 
   const highlights = loc.highlights
@@ -920,11 +942,12 @@ function renderDestinationDetail(
     '',
     `<b>${copy.destinations.bestSeason}:</b> ${escapeTelegramHtml(loc.bestSeason)}`,
     '',
-    `<b>${copy.destinations.highlights}:</b>`,
-    highlights,
+    highlights ? `<b>${copy.destinations.highlights}:</b>\n${highlights}` : '',
     '',
-    `<i>${escapeTelegramHtml(getSourceNotice(catalog.sources.destinations, lang, catalog.sources.destinations === 'demo'))}</i>`,
-  ].join('\n');
+    `<i>${escapeTelegramHtml(getSourceNotice(catalog.sources.destinations, lang))}</i>`,
+  ]
+    .filter((line) => line !== undefined)
+    .join('\n');
 
   return {
     text,
@@ -954,11 +977,23 @@ function renderHotelsList(
   baseUrl: string
 ): { text: string; reply_markup: TelegramReplyMarkup } {
   const copy = BOT_COPY[lang] || BOT_COPY.en;
+  const footerNotice = escapeTelegramHtml(getSourceNotice(catalog.sources.hotels, lang));
+
+  if (catalog.hotels.length === 0) {
+    return {
+      text: `${copy.hotels.header}\n\n${escapeTelegramHtml(copy.hotels.empty)}\n\n<i>${footerNotice}</i>`,
+      reply_markup: {
+        inline_keyboard: [
+          [{ text: copy.hotels.viewAll, url: `${baseUrl}/hotels` }],
+          buildBackButtonRow(lang),
+        ],
+      },
+    };
+  }
 
   const lines = catalog.hotels.slice(0, 8).map((hotel, idx) => {
     const loc = getLocalizedHotel(hotel, lang);
-    const demoTag = hotel.isSampleListing ? ' [Demo / Sample]' : '';
-    return `${idx + 1}. <b>${escapeTelegramHtml(hotel.name)}</b> (${escapeTelegramHtml(loc.cityLabel)}, ${escapeTelegramHtml(loc.countryLabel)})${demoTag}\n   USD $${hotel.basePriceUsd}/${copy.hotels.perNight} · ★ ${hotel.rating.toFixed(1)}\n   <i>${escapeTelegramHtml(loc.shortDescription)}</i>`;
+    return `${idx + 1}. <b>${escapeTelegramHtml(hotel.name)}</b> (${escapeTelegramHtml(loc.cityLabel)}, ${escapeTelegramHtml(loc.countryLabel)})\n   USD $${hotel.basePriceUsd}/${copy.hotels.perNight} · ★ ${hotel.rating.toFixed(1)}\n   <i>${escapeTelegramHtml(loc.shortDescription)}</i>`;
   });
 
   const buttons: TelegramInlineButton[][] = catalog.hotels.slice(0, 8).map((hotel) => [
@@ -977,9 +1012,7 @@ function renderHotelsList(
   buttons.push(buildBackButtonRow(lang));
 
   return {
-    text: `${copy.hotels.header}\n\n${lines.join('\n\n')}\n\n<i>${escapeTelegramHtml(
-      getSourceNotice(catalog.sources.hotels, lang, true)
-    )}</i>`,
+    text: `${copy.hotels.header}\n\n${lines.join('\n\n')}\n\n<i>${footerNotice}</i>`,
     reply_markup: { inline_keyboard: buttons },
   };
 }
@@ -991,7 +1024,10 @@ function renderHotelDetail(
   baseUrl: string
 ): { text: string; reply_markup: TelegramReplyMarkup } {
   const copy = BOT_COPY[lang] || BOT_COPY.en;
-  const hotel = catalog.hotels.find((h) => h.slug === slug) || catalog.hotels[0];
+  const hotel = catalog.hotels.find((h) => h.slug === slug);
+  if (!hotel) {
+    return renderHotelsList(catalog, lang, baseUrl);
+  }
   const loc = getLocalizedHotel(hotel, lang);
 
   const roomsText = loc.roomTypesLocalized
@@ -1007,15 +1043,12 @@ function renderHotelDetail(
   const text = [
     `<b>${escapeTelegramHtml(hotel.name)}</b>`,
     `${escapeTelegramHtml(loc.cityLabel)}, ${escapeTelegramHtml(loc.countryLabel)} · ${escapeTelegramHtml(loc.categoryLabel)} · ★ ${hotel.rating.toFixed(1)}`,
-    hotel.isSampleListing ? `<i>${escapeTelegramHtml(copy.hotels.sampleTag)}</i>` : '',
     '',
     escapeTelegramHtml(loc.description),
     '',
-    `<b>${copy.hotels.ratesRooms}</b>\n${roomsText}`,
-    '',
-    `<b>${copy.hotels.amenities}</b> ${amenitiesText}`,
-    '',
-    `<i>${escapeTelegramHtml(getSourceNotice(catalog.sources.hotels, lang, hotel.isSampleListing))}</i>`,
+    roomsText ? `<b>${copy.hotels.ratesRooms}</b>\n${roomsText}\n` : '',
+    amenitiesText ? `<b>${copy.hotels.amenities}</b> ${amenitiesText}\n` : '',
+    `<i>${escapeTelegramHtml(getSourceNotice(catalog.sources.hotels, lang))}</i>`,
   ]
     .filter((line) => line !== undefined)
     .join('\n');
@@ -1048,11 +1081,23 @@ function renderRestaurantsList(
   baseUrl: string
 ): { text: string; reply_markup: TelegramReplyMarkup } {
   const copy = BOT_COPY[lang] || BOT_COPY.en;
+  const footerNotice = escapeTelegramHtml(getSourceNotice(catalog.sources.restaurants, lang));
+
+  if (catalog.restaurants.length === 0) {
+    return {
+      text: `${copy.restaurants.header}\n\n${escapeTelegramHtml(copy.restaurants.empty)}\n\n<i>${footerNotice}</i>`,
+      reply_markup: {
+        inline_keyboard: [
+          [{ text: copy.restaurants.viewAll, url: `${baseUrl}/restaurants` }],
+          buildBackButtonRow(lang),
+        ],
+      },
+    };
+  }
 
   const lines = catalog.restaurants.slice(0, 8).map((rest, idx) => {
     const loc = getLocalizedRestaurant(rest, lang);
-    const demoTag = rest.isSampleListing ? ' [Demo / Sample]' : '';
-    return `${idx + 1}. <b>${escapeTelegramHtml(rest.name)}</b> (${escapeTelegramHtml(loc.cityLabel)}, ${escapeTelegramHtml(loc.countryLabel)})${demoTag}\n   ${escapeTelegramHtml(loc.cuisineLabel)} · ~USD $${rest.averagePriceUsd} · ★ ${rest.rating.toFixed(1)}\n   <i>${escapeTelegramHtml(loc.shortDescription)}</i>`;
+    return `${idx + 1}. <b>${escapeTelegramHtml(rest.name)}</b> (${escapeTelegramHtml(loc.cityLabel)}, ${escapeTelegramHtml(loc.countryLabel)})\n   ${escapeTelegramHtml(loc.cuisineLabel)} · ~USD $${rest.averagePriceUsd} · ★ ${rest.rating.toFixed(1)}\n   <i>${escapeTelegramHtml(loc.shortDescription)}</i>`;
   });
 
   const buttons: TelegramInlineButton[][] = catalog.restaurants.slice(0, 8).map((rest) => {
@@ -1074,9 +1119,7 @@ function renderRestaurantsList(
   buttons.push(buildBackButtonRow(lang));
 
   return {
-    text: `${copy.restaurants.header}\n\n${lines.join('\n\n')}\n\n<i>${escapeTelegramHtml(
-      getSourceNotice(catalog.sources.restaurants, lang, true)
-    )}</i>`,
+    text: `${copy.restaurants.header}\n\n${lines.join('\n\n')}\n\n<i>${footerNotice}</i>`,
     reply_markup: { inline_keyboard: buttons },
   };
 }
@@ -1088,7 +1131,10 @@ function renderRestaurantDetail(
   baseUrl: string
 ): { text: string; reply_markup: TelegramReplyMarkup } {
   const copy = BOT_COPY[lang] || BOT_COPY.en;
-  const rest = catalog.restaurants.find((r) => r.slug === slug) || catalog.restaurants[0];
+  const rest = catalog.restaurants.find((r) => r.slug === slug);
+  if (!rest) {
+    return renderRestaurantsList(catalog, lang, baseUrl);
+  }
   const loc = getLocalizedRestaurant(rest, lang);
 
   const seatingText = loc.seatingOptionsLocalized
@@ -1099,7 +1145,6 @@ function renderRestaurantDetail(
   const text = [
     `<b>${escapeTelegramHtml(rest.name)}</b>`,
     `${escapeTelegramHtml(loc.cityLabel)}, ${escapeTelegramHtml(loc.countryLabel)} · ${escapeTelegramHtml(loc.cuisineLabel)} · ${rest.priceCategory} · ★ ${rest.rating.toFixed(1)}`,
-    rest.isSampleListing ? `<i>${escapeTelegramHtml(copy.restaurants.sampleTag)}</i>` : '',
     '',
     escapeTelegramHtml(loc.description),
     '',
@@ -1107,9 +1152,8 @@ function renderRestaurantDetail(
     `<b>${copy.restaurants.hours}</b> ${escapeTelegramHtml(loc.openingHours)}`,
     `<b>${copy.restaurants.avgExp}</b> ~USD $${rest.averagePriceUsd} ${copy.restaurants.perGuest}`,
     '',
-    `<b>${copy.restaurants.seating}</b>\n${seatingText}`,
-    '',
-    `<i>${escapeTelegramHtml(getSourceNotice(catalog.sources.restaurants, lang, rest.isSampleListing))}</i>`,
+    seatingText ? `<b>${copy.restaurants.seating}</b>\n${seatingText}\n` : '',
+    `<i>${escapeTelegramHtml(getSourceNotice(catalog.sources.restaurants, lang))}</i>`,
   ].join('\n');
 
   return {
@@ -1140,13 +1184,26 @@ function renderExperiencesList(
   baseUrl: string
 ): { text: string; reply_markup: TelegramReplyMarkup } {
   const copy = BOT_COPY[lang] || BOT_COPY.en;
+  const footerNotice = escapeTelegramHtml(getSourceNotice(catalog.sources.experiences, lang));
 
-  const lines = catalog.experiences.map((exp, idx) => {
+  if (catalog.experiences.length === 0) {
+    return {
+      text: `${copy.experiences.header}\n\n${escapeTelegramHtml(copy.experiences.empty)}\n\n<i>${footerNotice}</i>`,
+      reply_markup: {
+        inline_keyboard: [
+          [{ text: copy.experiences.viewAll, url: `${baseUrl}/experiences` }],
+          buildBackButtonRow(lang),
+        ],
+      },
+    };
+  }
+
+  const lines = catalog.experiences.slice(0, 8).map((exp, idx) => {
     const loc = getLocalizedExperience(exp, lang);
     return `${idx + 1}. <b>${escapeTelegramHtml(loc.title)}</b> (${escapeTelegramHtml(loc.category)})\n   ${copy.experiences.fromPrice} USD $${exp.startingEstimateUsd} · <i>${escapeTelegramHtml(loc.summary)}</i>`;
   });
 
-  const buttons: TelegramInlineButton[][] = catalog.experiences.map((exp) => {
+  const buttons: TelegramInlineButton[][] = catalog.experiences.slice(0, 8).map((exp) => {
     const loc = getLocalizedExperience(exp, lang);
     return [
       {
@@ -1165,9 +1222,7 @@ function renderExperiencesList(
   buttons.push(buildBackButtonRow(lang));
 
   return {
-    text: `${copy.experiences.header}\n\n${lines.join('\n\n')}\n\n<i>${escapeTelegramHtml(
-      getSourceNotice('demo', lang, true)
-    )}</i>`,
+    text: `${copy.experiences.header}\n\n${lines.join('\n\n')}\n\n<i>${footerNotice}</i>`,
     reply_markup: { inline_keyboard: buttons },
   };
 }
@@ -1179,20 +1234,22 @@ function renderExperienceDetail(
   baseUrl: string
 ): { text: string; reply_markup: TelegramReplyMarkup } {
   const copy = BOT_COPY[lang] || BOT_COPY.en;
-  const exp = catalog.experiences.find((e) => e.slug === slug) || catalog.experiences[0];
+  const exp = catalog.experiences.find((e) => e.slug === slug);
+  if (!exp) {
+    return renderExperiencesList(catalog, lang, baseUrl);
+  }
   const loc = getLocalizedExperience(exp, lang);
 
   const highlights = loc.highlights.map((h) => `• ${escapeTelegramHtml(h)}`).join('\n');
 
   const text = [
     `<b>${escapeTelegramHtml(loc.title)}</b>`,
-    `${escapeTelegramHtml(loc.category)} · ${copy.experiences.startingEstimate} USD $${exp.startingEstimateUsd} ${copy.experiences.demoEstimate}`,
+    `${escapeTelegramHtml(loc.category)} · ${copy.experiences.startingEstimate} USD $${exp.startingEstimateUsd}`,
     '',
     escapeTelegramHtml(loc.description),
     '',
-    `<b>${copy.experiences.highlights}</b>\n${highlights}`,
-    '',
-    `<i>${escapeTelegramHtml(getSourceNotice('demo', lang, true))}</i>`,
+    highlights ? `<b>${copy.experiences.highlights}</b>\n${highlights}\n` : '',
+    `<i>${escapeTelegramHtml(getSourceNotice(catalog.sources.experiences, lang))}</i>`,
   ].join('\n');
 
   return {
@@ -1414,7 +1471,9 @@ export async function processTelegramUpdate(
           options.fetchImpl
         );
 
-        const storageNote = result.persisted ? copy.support.persisted : copy.support.demoSaved;
+        const storageNote = result.persisted
+          ? copy.support.persisted
+          : copy.support.unavailableSaved;
 
         const confirmText = `<b>${copy.support.receivedTitle} — ${BOT_DISPLAY_NAME}</b>\n\n${copy.support.referenceLabel} <code>${escapeTelegramHtml(
           result.referenceCode

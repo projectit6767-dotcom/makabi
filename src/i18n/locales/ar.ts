@@ -15,7 +15,7 @@ export const ar: TranslationDictionary = {
     '/hotels': {
       title: 'الفنادق الدولية — VELLIONA',
       description:
-        'استعرض فنادق نموذجية مختارة وأرسل طلبات الإقامة عبر أوروبا وآسيا والشرق الأوسط.',
+        'استعرض فنادق مختارة وأرسل طلبات الإقامة عبر أوروبا وآسيا والشرق الأوسط.',
     },
     '/restaurants': {
       title: 'المطاعم العالمية — VELLIONA',
@@ -144,7 +144,7 @@ export const ar: TranslationDictionary = {
     destinationsTitle: 'الوجهات المختارة',
     destinationsSubtitle: 'أدلة تحريرية للمدن والسواحل أُعدت لرحلات متقنة.',
     hotelsTitle: 'فنادق استثنائية',
-    hotelsSubtitle: 'مجموعة نموذجية من الملاذات المعمارية والفنادق الحضرية.',
+    hotelsSubtitle: 'مجموعة من الملاذات المعمارية والفنادق الحضرية المنشورة في الكتالوج المباشر.',
     restaurantsTitle: 'تجارب الطعام',
     restaurantsSubtitle: 'قاعات طعام منتقاة في أبرز العواصم العالمية.',
     whyTitle: 'لماذا تختار VELLIONA',
@@ -199,6 +199,7 @@ export const ar: TranslationDictionary = {
     exploreHotelsBtn: 'استكشف الفنادق',
     viewAll: 'عرض المجموعة',
     exploreGuide: 'اقرأ الدليل',
+    catalogEmptyNotice: 'لا توجد عروض منشورة في هذا القسم حالياً. يمكن إضافتها من لوحة الإدارة.',
   },
   about: {
     whoKicker: '01. من نحن',
@@ -279,8 +280,10 @@ export const ar: TranslationDictionary = {
   hotelsPage: {
     destinationLabel: 'الوجهة أو الفندق',
     maxRateLabel: 'الحد الأقصى للسعر الاسترشادي',
-    emptyTitle: 'لا توجد فنادق نموذجية تطابق عوامل التصفية الحالية.',
+    emptyTitle: 'لا توجد فنادق تطابق عوامل التصفية الحالية.',
     emptyBody: 'عدّل الوجهة أو الفئة أو الحد السعري لعرض مزيد من الإقامات.',
+    catalogEmptyTitle: 'لم يتم نشر فنادق بعد.',
+    catalogEmptyBody: 'ستظهر الفنادق المنشورة في قاعدة بيانات VELLIONA هنا تلقائياً.',
     resetFilters: 'إعادة ضبط التصفية',
     sampleCategoriesTitle: 'فئات الغرف النموذجية',
     guestImpressionsTitle: 'انطباعات نموذجية للضيوف',
@@ -321,6 +324,8 @@ export const ar: TranslationDictionary = {
     specialRequestsPlaceholder: 'المتطلبات الغذائية، مناسبة خاصة...',
     emptyTitle: 'لا توجد مطاعم تطابق معايير البحث الحالية.',
     emptyBody: 'عدّل المدينة أو نوع المطبخ أو فئة السعر.',
+    catalogEmptyTitle: 'لم يتم نشر مطاعم بعد.',
+    catalogEmptyBody: 'ستظهر المطاعم المنشورة في قاعدة بيانات VELLIONA هنا تلقائياً.',
     resetFilters: 'إعادة ضبط التصفية',
   },
   destinationsPage: {
@@ -330,12 +335,19 @@ export const ar: TranslationDictionary = {
     recommendedSeason: 'الموسم الموصى به',
     curatedHighlights: 'أبرز المعالم والتوصيات',
     requestBespoke: 'اطلب مساراً مخصصاً',
-    sampleStaysIn: 'إقامات نموذجية في',
-    sampleDiningIn: 'مطاعم نموذجية في',
+    sampleStaysIn: 'فنادق في',
+    sampleDiningIn: 'مطاعم في',
+    emptyTitle: 'لا توجد وجهات تطابق هذه المنطقة.',
+    emptyBody: 'اختر منطقة أخرى لعرض الأدلة المنشورة.',
+    catalogEmptyTitle: 'لم يتم نشر وجهات بعد.',
+    catalogEmptyBody: 'ستظهر أدلة الوجهات المنشورة في قاعدة بيانات VELLIONA هنا تلقائياً.',
+    resetFilters: 'عرض جميع المناطق',
   },
   experiencesPage: {
     indicativeFrom: 'تقديرياً ابتداءً من',
     inquireBtn: 'استفسار',
+    catalogEmptyNotice: 'لا توجد باقات خدمات منشورة حالياً، لكن يمكنك إرسال طلب كونسيرج مخصص أدناه.',
+    generalConciergeOption: 'تخطيط سفر مخصص مع الكونسيرج',
     formTitle: 'طلب خدمة سفر مخصصة',
     formSubtitle: 'شاركنا الخدمة المطلوبة والمدينة والتواريخ ليقوم فريقنا بمراجعة طلبك.',
     serviceCategoryLabel: 'فئة الخدمة',
@@ -508,7 +520,7 @@ export const ar: TranslationDictionary = {
     },
     sourceBadge: {
       firestore: 'Firestore مباشر',
-      sample: 'بيانات نموذجية',
+      unavailable: 'قاعدة البيانات غير متاحة',
     },
     tabs: {
       overview: 'نظرة عامة',
@@ -592,6 +604,7 @@ export const ar: TranslationDictionary = {
       addExpBtn: 'إضافة تجربة',
       updateExpBtn: 'تحديث التجربة',
       noExperiences: 'لا توجد خدمات في الكتالوج.',
+      emptyListNotice: 'لا توجد سجلات في قاعدة البيانات بعد. أضف أول سجل من النموذج أعلاه.',
       authorName: 'اسم الكاتب',
       originCity: 'مدينة الإقامة',
       travelContextLabel: 'سياق الرحلة',
@@ -736,7 +749,7 @@ export const ar: TranslationDictionary = {
     platformHeading: 'المنصة',
     companyHeading: 'الشركة',
     conciergeHeading: 'الكونسيرج والقنوات',
-    rightsNote: 'VELLIONA. منصة في مرحلة تطوير العلامة التجارية.',
-    developmentNotice: 'القوائم المعروضة نماذج توضيحية قبل ربط المزودين الفعليين.',
+    rightsNote: 'VELLIONA. منصة الضيافة الدولية.',
+    developmentNotice: 'تتم مزامنة جميع القوائم والطلبات المنشورة مباشرة مع قاعدة البيانات الحية.',
   },
 };

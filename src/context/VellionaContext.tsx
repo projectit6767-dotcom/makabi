@@ -1,14 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { onAuthStateChanged, signInWithPopup, signOut, User } from 'firebase/auth';
 import { auth, googleAuthProvider } from '../lib/firebase';
-import {
-  DEFAULT_PLATFORM_CONFIG,
-  EXPERIENCE_SERVICES,
-  SAMPLE_DESTINATIONS,
-  SAMPLE_HOTELS,
-  SAMPLE_RESTAURANTS,
-  SAMPLE_TESTIMONIALS,
-} from '../data/catalog';
+import { DEFAULT_PLATFORM_CONFIG } from '../data/catalog';
 import {
   isAdminEmail,
   loadFullCatalog,
@@ -89,12 +82,12 @@ function getInitialCurrency(): SupportedCurrency {
 }
 
 const INITIAL_SOURCES: CatalogSources = {
-  hotels: 'sample',
-  restaurants: 'sample',
-  destinations: 'sample',
-  experiences: 'sample',
-  testimonials: 'sample',
-  platformConfig: 'sample',
+  hotels: 'unavailable',
+  restaurants: 'unavailable',
+  destinations: 'unavailable',
+  experiences: 'unavailable',
+  testimonials: 'unavailable',
+  platformConfig: 'unavailable',
 };
 
 export const VellionaProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -111,11 +104,11 @@ export const VellionaProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const [authReady, setAuthReady] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
 
-  const [hotels, setHotels] = useState<HotelListing[]>(SAMPLE_HOTELS);
-  const [restaurants, setRestaurants] = useState<RestaurantListing[]>(SAMPLE_RESTAURANTS);
-  const [destinations, setDestinations] = useState<DestinationGuide[]>(SAMPLE_DESTINATIONS);
-  const [experiences, setExperiences] = useState<ExperienceService[]>(EXPERIENCE_SERVICES);
-  const [testimonials, setTestimonials] = useState<TestimonialRecord[]>(SAMPLE_TESTIMONIALS);
+  const [hotels, setHotels] = useState<HotelListing[]>([]);
+  const [restaurants, setRestaurants] = useState<RestaurantListing[]>([]);
+  const [destinations, setDestinations] = useState<DestinationGuide[]>([]);
+  const [experiences, setExperiences] = useState<ExperienceService[]>([]);
+  const [testimonials, setTestimonials] = useState<TestimonialRecord[]>([]);
   const [platformConfig, setPlatformConfig] = useState<PlatformConfig>(DEFAULT_PLATFORM_CONFIG);
   const [catalogLoading, setCatalogLoading] = useState(true);
   const [catalogSeeded, setCatalogSeeded] = useState(false);

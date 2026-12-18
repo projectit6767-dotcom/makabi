@@ -15,7 +15,7 @@ export const es: TranslationDictionary = {
     '/hotels': {
       title: 'Hoteles Internacionales — VELLIONA',
       description:
-        'Explore hoteles de muestra seleccionados y envíe solicitudes de alojamiento en Europa, Asia y Oriente Medio.',
+        'Explore hoteles seleccionados y envíe solicitudes de alojamiento en Europa, Asia y Oriente Medio.',
     },
     '/restaurants': {
       title: 'Gastronomía Internacional — VELLIONA',
@@ -144,7 +144,7 @@ export const es: TranslationDictionary = {
     destinationsTitle: 'Destinos Destacados',
     destinationsSubtitle: 'Dossieres editoriales urbanos y costeros preparados para viajes con propósito.',
     hotelsTitle: 'Hoteles Excepcionales',
-    hotelsSubtitle: 'Portafolio ilustrativo de santuarios arquitectónicos e insignias urbanas.',
+    hotelsSubtitle: 'Santuarios arquitectónicos e insignias urbanas publicados en nuestro catálogo.',
     restaurantsTitle: 'Experiencias Gastronómicas',
     restaurantsSubtitle: 'Espacios culinarios seleccionados en las principales capitales internacionales.',
     whyTitle: 'Por qué elegir VELLIONA',
@@ -199,6 +199,7 @@ export const es: TranslationDictionary = {
     exploreHotelsBtn: 'Explorar Hoteles',
     viewAll: 'Ver colección',
     exploreGuide: 'Leer dossier',
+    catalogEmptyNotice: 'Aún no hay listados publicados en esta sección. Añádalos desde la Consola de Operaciones.',
   },
   about: {
     whoKicker: '01. Quiénes Somos',
@@ -279,8 +280,10 @@ export const es: TranslationDictionary = {
   hotelsPage: {
     destinationLabel: 'Destino o propiedad',
     maxRateLabel: 'Tarifa orientativa máxima',
-    emptyTitle: 'Ningún hotel de muestra coincide con los filtros actuales.',
+    emptyTitle: 'Ningún hotel coincide con los filtros actuales.',
     emptyBody: 'Ajuste el destino, la categoría o el límite de tarifa para ver más opciones.',
+    catalogEmptyTitle: 'Aún no hay hoteles publicados.',
+    catalogEmptyBody: 'Los hoteles publicados desde la base de datos VELLIONA aparecerán aquí automáticamente.',
     resetFilters: 'Restablecer filtros',
     sampleCategoriesTitle: 'Categorías de habitaciones de muestra',
     guestImpressionsTitle: 'Impresiones de muestra',
@@ -319,8 +322,10 @@ export const es: TranslationDictionary = {
     indicativeEstimateGuests: 'Estimación gastronómica orientativa',
     guestsWord: 'comensales',
     specialRequestsPlaceholder: 'Preferencias dietéticas, notas de celebración...',
-    emptyTitle: 'Ningún restaurante de muestra coincide con su búsqueda.',
+    emptyTitle: 'Ningún restaurante coincide con su búsqueda.',
     emptyBody: 'Ajuste la ciudad, cocina o nivel de precio para ver otros espacios.',
+    catalogEmptyTitle: 'Aún no hay restaurantes publicados.',
+    catalogEmptyBody: 'Los restaurantes publicados desde la base de datos VELLIONA aparecerán aquí automáticamente.',
     resetFilters: 'Restablecer filtros',
   },
   destinationsPage: {
@@ -330,12 +335,19 @@ export const es: TranslationDictionary = {
     recommendedSeason: 'Temporada Recomendada',
     curatedHighlights: 'Aspectos Destacados',
     requestBespoke: 'Solicitar itinerario a medida',
-    sampleStaysIn: 'Estancias de muestra en',
-    sampleDiningIn: 'Gastronomía de muestra en',
+    sampleStaysIn: 'Estancias en',
+    sampleDiningIn: 'Gastronomía en',
+    emptyTitle: 'Ningún destino coincide con esta región.',
+    emptyBody: 'Seleccione otra región para consultar las guías publicadas.',
+    catalogEmptyTitle: 'Aún no hay destinos publicados.',
+    catalogEmptyBody: 'Los dossieres publicados desde la base de datos VELLIONA aparecerán aquí automáticamente.',
+    resetFilters: 'Ver todas las regiones',
   },
   experiencesPage: {
     indicativeFrom: 'Orientativo desde',
     inquireBtn: 'Consultar',
+    catalogEmptyNotice: 'No hay servicios predefinidos publicados en este momento, pero puede enviar una consulta a medida a continuación.',
+    generalConciergeOption: 'Planificación personalizada con conserjería',
     formTitle: 'Solicitar Servicio de Viaje a Medida',
     formSubtitle:
       'Comparta el servicio deseado, ciudad y fechas. Nuestro equipo de coordinación revisará su solicitud.',
@@ -510,7 +522,7 @@ export const es: TranslationDictionary = {
     },
     sourceBadge: {
       firestore: 'Firestore en vivo',
-      sample: 'Respaldo de muestra',
+      unavailable: 'Base no disponible',
     },
     tabs: {
       overview: 'Resumen',
@@ -594,6 +606,7 @@ export const es: TranslationDictionary = {
       addExpBtn: 'Añadir experiencia',
       updateExpBtn: 'Actualizar experiencia',
       noExperiences: 'No hay servicios en el catálogo.',
+      emptyListNotice: 'Aún no hay registros en la base de datos. Use el formulario superior para crear uno.',
       authorName: 'Autor',
       originCity: 'Ciudad de origen',
       travelContextLabel: 'Contexto del viaje',
@@ -738,7 +751,7 @@ export const es: TranslationDictionary = {
     platformHeading: 'Plataforma',
     companyHeading: 'Empresa',
     conciergeHeading: 'Conserjería y Canales',
-    rightsNote: 'VELLIONA. Plataforma en fase de desarrollo de marca.',
-    developmentNotice: 'Listados de muestra y flujos ilustrativos antes de integrar proveedores en vivo.',
+    rightsNote: 'VELLIONA. Plataforma Internacional de Hospitalidad.',
+    developmentNotice: 'Todos los listados publicados y solicitudes se sincronizan directamente con nuestra base de datos en vivo.',
   },
 };

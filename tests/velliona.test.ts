@@ -281,7 +281,7 @@ describe('VELLIONA Travel Assistant Telegram Bot Integration', () => {
     }
   });
 
-  it('welcomes /start users with VELLIONA Travel Assistant and the 5 required menu buttons, and handles all interactive sections with demo fallback', async () => {
+  it('renders localized empty and unavailable states with zero fake catalog fallback when Firestore is unreachable', async () => {
     const { clearBotCatalogCache } = await import('../src/server/firebaseCatalog');
     const { resetTelegramBotMemoryState } = await import('../src/server/telegramBot');
     clearBotCatalogCache();
@@ -293,7 +293,6 @@ describe('VELLIONA Travel Assistant Telegram Bot Integration', () => {
       return { ok: true, result: { message_id: outboundCalls.length } };
     };
 
-    // Simulate Firestore unavailable/unconfigured so demo fallback is deterministically tested
     const offlineFetch = (async () => {
       throw new Error('offline');
     }) as unknown as typeof fetch;
@@ -328,7 +327,7 @@ describe('VELLIONA Travel Assistant Telegram Bot Integration', () => {
       expect(welcomeCall.method).toBe('sendMessage');
       expect(String(welcomeCall.payload.text)).toContain('VELLIONA Travel Assistant');
       expect(String(welcomeCall.payload.text)).toContain('Amina &lt;VIP&gt;');
-      expect(String(welcomeCall.payload.text)).toContain('Demo catalog mode active');
+      expect(String(welcomeCall.payload.text)).toContain('VELLIONA database is temporarily unavailable');
 
       const keyboardRows = (
         welcomeCall.payload.reply_markup as { inline_keyboard: Array<Array<{ text: string; callback_data?: string }>> }
@@ -343,13 +342,33 @@ describe('VELLIONA Travel Assistant Telegram Bot Integration', () => {
         expect(buttonTexts).toContain(code);
       }
 
-      // 2. Callback navigation across all 5 menu categories
+      // 2. Callback navigation across all 5 menu categories shows empty states & zero fake items
       const callbacks = [
-        { data: 'menu:destinations', expectedText: 'Amalfi Coast &amp; Ravello' },
-        { data: 'menu:hotels', expectedText: 'Palazzo del Mare Sanctuary' },
-        { data: 'menu:restaurants', expectedText: 'L’Atelier de la Seine' },
-        { data: 'menu:experiences', expectedText: 'Airport Transfers &amp; VIP Arrivals' },
-        { data: 'menu:support', expectedText: 'VELLIONA Contact Support' },
+        {
+          data: 'menu:destinations',
+          expectedText: 'No published destinations are currently in the database.',
+          forbiddenText: 'Amalfi Coast',
+        },
+        {
+          data: 'menu:hotels',
+          expectedText: 'No published hotels are currently in the database.',
+          forbiddenText: 'Palazzo del Mare Sanctuary',
+        },
+        {
+          data: 'menu:restaurants',
+          expectedText: 'No published restaurants are currently in the database.',
+          forbiddenText: 'Atelier de la Seine',
+        },
+        {
+          data: 'menu:experiences',
+          expectedText: 'No published experiences are currently in the database.',
+          forbiddenText: 'Airport Transfers',
+        },
+        {
+          data: 'menu:support',
+          expectedText: 'VELLIONA Contact Support',
+          forbiddenText: 'Demo',
+        },
       ];
 
       for (let i = 0; i < callbacks.length; i++) {
@@ -374,9 +393,10 @@ describe('VELLIONA Travel Assistant Telegram Bot Integration', () => {
         const msgCall = added.find((c) => c.method === 'sendMessage');
         expect(msgCall).toBeDefined();
         expect(String(msgCall?.payload.text)).toContain(cb.expectedText);
+        expect(String(msgCall?.payload.text)).not.toContain(cb.forbiddenText);
       }
 
-      // 3. Support reply message submits demo confirmation safely
+      // 3. Support reply reports unavailable storage cleanly without fake demo confirmation
       const beforeSupport = outboundCalls.length;
       const supportMsgRes = await fetch(`${base}/api/telegram/webhook`, {
         method: 'POST',
@@ -394,7 +414,8 @@ describe('VELLIONA Travel Assistant Telegram Bot Integration', () => {
       expect(supportMsgRes.status).toBe(200);
       const supportCall = outboundCalls.slice(beforeSupport).find((c) => c.method === 'sendMessage');
       expect(String(supportCall?.payload.text)).toContain('INQ-');
-      expect(String(supportCall?.payload.text)).toContain('Demo confirmation');
+      expect(String(supportCall?.payload.text)).toContain('Database temporarily unreachable');
+
       // 4. Switching language in Telegram bot to Spanish, Arabic, and Chinese
       const langChecks = [
         { data: 'lang:es', expectedText: 'Bienvenido, Amina' },
@@ -421,6 +442,169 @@ describe('VELLIONA Travel Assistant Telegram Bot Integration', () => {
         const msgCall = outboundCalls.slice(beforeLang).find((c) => c.method === 'sendMessage');
         expect(String(msgCall?.payload.text)).toContain(lc.expectedText);
       }
+    } finally {
+      server.close();
+    }
+  });
+
+  it('serves live Firestore database entries and persists support requests without demo labels', async () => {
+    const { clearBotCatalogCache } = await import('../src/server/firebaseCatalog');
+    const { resetTelegramBotMemoryState } = await import('../src/server/telegramBot');
+    clearBotCatalogCache();
+    resetTelegramBotMemoryState();
+
+    const outboundCalls: Array<{ method: string; payload: Record<string, unknown> }> = [];
+    const mockTelegramSend = async (method: string, payload: Record<string, unknown>) => {
+      outboundCalls.push({ method, payload });
+      return { ok: true, result: { message_id: outboundCalls.length } };
+    };
+
+    const firestoreFetch = (async (input: string | URL) => {
+      const url = String(input);
+      if (url.includes('/documents/hotels')) {
+        return new Response(
+          JSON.stringify({
+            documents: [
+              {
+                name: 'projects/test/databases/test/documents/hotels/hotel-registan',
+                fields: {
+                  slug: { stringValue: 'registan-grand' },
+                  name: { stringValue: 'Registan Grand Hotel' },
+                  city: { stringValue: 'Samarkand' },
+                  country: { stringValue: 'Uzbekistan' },
+                  region: { stringValue: 'Central Asia' },
+                  category: { stringValue: 'Luxury Palace' },
+                  rating: { doubleValue: 4.9 },
+                  basePriceUsd: { integerValue: '420' },
+                  shortDescription: { stringValue: 'Silk Road heritage sanctuary near Registan.' },
+                  description: { stringValue: 'Custom database hotel description for Samarkand guests.' },
+                  imageUrl: { stringValue: 'https://example.com/registan.jpg' },
+                  amenities: { arrayValue: { values: [{ stringValue: 'Private Courtyard' }] } },
+                  roomTypes: { arrayValue: { values: [] } },
+                  isSampleListing: { booleanValue: false },
+                  published: { booleanValue: true },
+                },
+              },
+            ],
+          }),
+          { status: 200 }
+        );
+      }
+      if (url.includes('/documents/destinations')) {
+        return new Response(
+          JSON.stringify({
+            documents: [
+              {
+                name: 'projects/test/databases/test/documents/destinations/dest-samarkand',
+                fields: {
+                  slug: { stringValue: 'samarkand-heritage' },
+                  name: { stringValue: 'Samarkand' },
+                  country: { stringValue: 'Uzbekistan' },
+                  region: { stringValue: 'Central Asia' },
+                  category: { stringValue: 'Cultural' },
+                  tagline: { stringValue: 'Timeless turquoise domes along the Silk Road.' },
+                  summary: { stringValue: 'Historic crossroads managed via Firestore admin.' },
+                  editorialBody: { stringValue: 'Full editorial note stored in Firebase.' },
+                  bestSeason: { stringValue: 'April – October' },
+                  imageUrl: { stringValue: 'https://example.com/samarkand.jpg' },
+                  highlights: { arrayValue: { values: [{ stringValue: 'Registan Square' }] } },
+                  published: { booleanValue: true },
+                },
+              },
+            ],
+          }),
+          { status: 200 }
+        );
+      }
+      if (url.includes('/documents/restaurants') || url.includes('/documents/experiences')) {
+        return new Response(JSON.stringify({ documents: [] }), { status: 200 });
+      }
+      if (url.includes('/documents/platformConfig/public')) {
+        return new Response(
+          JSON.stringify({
+            name: 'projects/test/databases/test/documents/platformConfig/public',
+            fields: {
+              telegramBotUrl: { stringValue: 'https://t.me/Vellona_bot' },
+              businessEmail: { stringValue: 'concierge@velliona.test' },
+              supportEmail: { stringValue: 'support@velliona.test' },
+              partnersEmail: { stringValue: 'partners@velliona.test' },
+            },
+          }),
+          { status: 200 }
+        );
+      }
+      if (url.includes(':commit')) {
+        return new Response(JSON.stringify({ writeResults: [{}] }), { status: 200 });
+      }
+      return new Response('{}', { status: 404 });
+    }) as unknown as typeof fetch;
+
+    const app = createServerApp({
+      telegramSendApi: mockTelegramSend,
+      fetchImpl: firestoreFetch,
+    });
+    const server = app.listen(0);
+    const addr = server.address();
+    const port = typeof addr === 'object' && addr ? addr.port : 0;
+    const base = `http://127.0.0.1:${port}`;
+
+    try {
+      await fetch(`${base}/api/telegram/webhook`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          update_id: 3001,
+          message: {
+            message_id: 1,
+            chat: { id: 77701, type: 'private' },
+            from: { id: 77701, first_name: 'Sardor', language_code: 'en' },
+            text: '/start',
+          },
+        }),
+      });
+      const startText = String(outboundCalls[0].payload.text);
+      expect(startText).toContain('Connected to live VELLIONA Firebase database.');
+      expect(startText).not.toContain('Demo');
+
+      const beforeHotels = outboundCalls.length;
+      await fetch(`${base}/api/telegram/webhook`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          update_id: 3002,
+          callback_query: {
+            id: 'cb-live-hotels',
+            from: { id: 77701, first_name: 'Sardor', language_code: 'en' },
+            message: { message_id: 2, chat: { id: 77701, type: 'private' } },
+            data: 'menu:hotels',
+          },
+        }),
+      });
+      const hotelsText = String(
+        outboundCalls.slice(beforeHotels).find((c) => c.method === 'sendMessage')?.payload.text
+      );
+      expect(hotelsText).toContain('Registan Grand Hotel');
+      expect(hotelsText).toContain('Source: Live VELLIONA Firebase database');
+      expect(hotelsText).not.toContain('[Demo / Sample]');
+
+      const beforeSupport = outboundCalls.length;
+      await fetch(`${base}/api/telegram/webhook`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          update_id: 3003,
+          message: {
+            message_id: 3,
+            chat: { id: 77701, type: 'private' },
+            from: { id: 77701, first_name: 'Sardor', username: 'sardor_uz' },
+            text: '/support Please arrange Samarkand transfer',
+          },
+        }),
+      });
+      const supportText = String(
+        outboundCalls.slice(beforeSupport).find((c) => c.method === 'sendMessage')?.payload.text
+      );
+      expect(supportText).toContain('Saved to VELLIONA Firebase support queue.');
     } finally {
       server.close();
     }

@@ -21,6 +21,7 @@ export const HomePage: React.FC = () => {
     restaurants,
     destinations,
     testimonials,
+    catalogLoading,
     currency,
     language,
     platformConfig,
@@ -202,50 +203,56 @@ export const HomePage: React.FC = () => {
             </button>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-            {featuredDestinations.map((dest, idx) => (
-              <article
-                key={dest.id}
-                className={`${
-                  idx === 0 ? 'lg:col-span-6' : 'lg:col-span-3'
-                } bg-white border border-[#B8C2D0]/50 flex flex-col justify-between group`}
-              >
-                <div className="aspect-[16/10] overflow-hidden bg-[#172943]">
-                  <ImageWithFallback
-                    src={dest.imageUrl}
-                    alt={dest.imageAlt}
-                    className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
-                  />
-                </div>
-                <div className="p-6 flex-1 flex flex-col justify-between">
-                  <div>
-                    <p className="text-xs text-[#25466B] mb-2">
-                      {dest.regionLabel} · {dest.countryLabel} · {dest.categoryLabel}
-                    </p>
-                    <h3 className="font-serif text-2xl font-semibold text-[#101D35] mb-2">
-                      {dest.displayName}
-                    </h3>
-                    <p className="text-sm text-[#172943]/80 leading-relaxed mb-5">{dest.tagline}</p>
+          {featuredDestinations.length === 0 ? (
+            <div className="bg-white border border-[#B8C2D0]/50 p-10 text-center text-sm text-[#25466B]">
+              {catalogLoading ? t.adminPage.syncingText : t.home.catalogEmptyNotice}
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+              {featuredDestinations.map((dest, idx) => (
+                <article
+                  key={dest.id}
+                  className={`${
+                    idx === 0 ? 'lg:col-span-6' : 'lg:col-span-3'
+                  } bg-white border border-[#B8C2D0]/50 flex flex-col justify-between group`}
+                >
+                  <div className="aspect-[16/10] overflow-hidden bg-[#172943]">
+                    <ImageWithFallback
+                      src={dest.imageUrl}
+                      alt={dest.imageAlt}
+                      className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
+                    />
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => navigate(`/destinations/${dest.slug}`)}
-                    className="text-xs font-medium text-[#101D35] hover:text-[#25466B] inline-flex items-center gap-1.5 self-start"
-                  >
-                    <span>{t.home.exploreGuide}</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              </article>
-            ))}
-          </div>
+                  <div className="p-6 flex-1 flex flex-col justify-between">
+                    <div>
+                      <p className="text-xs text-[#25466B] mb-2">
+                        {dest.regionLabel} · {dest.countryLabel} · {dest.categoryLabel}
+                      </p>
+                      <h3 className="font-serif text-2xl font-semibold text-[#101D35] mb-2">
+                        {dest.displayName}
+                      </h3>
+                      <p className="text-sm text-[#172943]/80 leading-relaxed mb-5">{dest.tagline}</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => navigate(`/destinations/${dest.slug}`)}
+                      className="text-xs font-medium text-[#101D35] hover:text-[#25466B] inline-flex items-center gap-1.5 self-start"
+                    >
+                      <span>{t.home.exploreGuide}</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
         </div>
       </section>
 
       {/* 5. EXCEPTIONAL HOTELS */}
       <section className="bg-white border-b border-[#B8C2D0]/40">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-16 lg:py-24">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-4">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
             <div>
               <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-[#101D35] mb-3">
                 {t.home.hotelsTitle}
@@ -263,56 +270,61 @@ export const HomePage: React.FC = () => {
               <ArrowUpRight className="w-4 h-4" />
             </button>
           </div>
-          <p className="text-xs text-[#25466B] mb-10">{t.labels.sampleNotice}</p>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {featuredHotels.map((hotel) => (
-              <article
-                key={hotel.id}
-                className="border border-[#B8C2D0]/50 bg-[#F5F5F2]/40 flex flex-col justify-between group"
-              >
-                <div className="aspect-[4/3] overflow-hidden bg-[#172943]">
-                  <ImageWithFallback
-                    src={hotel.imageUrl}
-                    alt={hotel.imageAlt}
-                    className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
-                  />
-                </div>
-                <div className="p-6 flex-1 flex flex-col justify-between">
-                  <div>
-                    <div className="flex items-center justify-between text-xs text-[#25466B] mb-2">
-                      <span>
-                        {hotel.cityLabel}, {hotel.countryLabel}
-                      </span>
-                      <span className="tabular-nums font-medium">{hotel.rating.toFixed(1)} / 5</span>
-                    </div>
-                    <h3 className="font-serif text-2xl font-semibold text-[#101D35] mb-2">
-                      {hotel.name}
-                    </h3>
-                    <p className="text-sm text-[#172943]/80 leading-relaxed mb-5">
-                      {hotel.shortDescription}
-                    </p>
+          {featuredHotels.length === 0 ? (
+            <div className="bg-[#F5F5F2]/60 border border-[#B8C2D0]/50 p-10 text-center text-sm text-[#25466B]">
+              {catalogLoading ? t.adminPage.syncingText : t.home.catalogEmptyNotice}
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+              {featuredHotels.map((hotel) => (
+                <article
+                  key={hotel.id}
+                  className="border border-[#B8C2D0]/50 bg-[#F5F5F2]/40 flex flex-col justify-between group"
+                >
+                  <div className="aspect-[4/3] overflow-hidden bg-[#172943]">
+                    <ImageWithFallback
+                      src={hotel.imageUrl}
+                      alt={hotel.imageAlt}
+                      className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
+                    />
                   </div>
-                  <div className="pt-4 border-t border-[#B8C2D0]/40 flex items-center justify-between gap-4">
+                  <div className="p-6 flex-1 flex flex-col justify-between">
                     <div>
-                      <p className="text-[11px] text-[#25466B]">{t.labels.sampleHotelBadge}</p>
-                      <p className="text-sm font-medium text-[#101D35] tabular-nums">
-                        {t.labels.fromPrice}{' '}
-                        {formatCurrencyAmount(hotel.basePriceUsd, currency, language)}
+                      <div className="flex items-center justify-between text-xs text-[#25466B] mb-2">
+                        <span>
+                          {hotel.cityLabel}, {hotel.countryLabel}
+                        </span>
+                        <span className="tabular-nums font-medium">{hotel.rating.toFixed(1)} / 5</span>
+                      </div>
+                      <h3 className="font-serif text-2xl font-semibold text-[#101D35] mb-2">
+                        {hotel.name}
+                      </h3>
+                      <p className="text-sm text-[#172943]/80 leading-relaxed mb-5">
+                        {hotel.shortDescription}
                       </p>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => navigate(`/hotels/${hotel.slug}`)}
-                      className="px-4 py-2 bg-[#101D35] text-white text-xs font-medium hover:bg-[#25466B] transition-colors whitespace-nowrap"
-                    >
-                      {t.labels.viewDetails}
-                    </button>
+                    <div className="pt-4 border-t border-[#B8C2D0]/40 flex items-center justify-between gap-4">
+                      <div>
+                        <p className="text-[11px] text-[#25466B]">{hotel.categoryLabel}</p>
+                        <p className="text-sm font-medium text-[#101D35] tabular-nums">
+                          {t.labels.fromPrice}{' '}
+                          {formatCurrencyAmount(hotel.basePriceUsd, currency, language)}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => navigate(`/hotels/${hotel.slug}`)}
+                        className="px-4 py-2 bg-[#101D35] text-white text-xs font-medium hover:bg-[#25466B] transition-colors whitespace-nowrap"
+                      >
+                        {t.labels.viewDetails}
+                      </button>
+                    </div>
                   </div>
-                </div>
-              </article>
-            ))}
-          </div>
+                </article>
+              ))}
+            </div>
+          )}
         </div>
       </section>
 
@@ -338,50 +350,56 @@ export const HomePage: React.FC = () => {
             </button>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {featuredRestaurants.map((rest) => (
-              <article
-                key={rest.id}
-                className="bg-white border border-[#B8C2D0]/50 flex flex-col justify-between group"
-              >
-                <div className="aspect-[4/3] overflow-hidden bg-[#172943]">
-                  <ImageWithFallback
-                    src={rest.imageUrl}
-                    alt={rest.imageAlt}
-                    className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
-                  />
-                </div>
-                <div className="p-6 flex-1 flex flex-col justify-between">
-                  <div>
-                    <p className="text-xs text-[#25466B] mb-2">
-                      {rest.cityLabel} · {rest.cuisineLabel} · {rest.priceCategory}
-                    </p>
-                    <h3 className="font-serif text-2xl font-semibold text-[#101D35] mb-2">
-                      {rest.name}
-                    </h3>
-                    <p className="text-sm text-[#172943]/80 leading-relaxed mb-5">
-                      {rest.shortDescription}
-                    </p>
+          {featuredRestaurants.length === 0 ? (
+            <div className="bg-white border border-[#B8C2D0]/50 p-10 text-center text-sm text-[#25466B]">
+              {catalogLoading ? t.adminPage.syncingText : t.home.catalogEmptyNotice}
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+              {featuredRestaurants.map((rest) => (
+                <article
+                  key={rest.id}
+                  className="bg-white border border-[#B8C2D0]/50 flex flex-col justify-between group"
+                >
+                  <div className="aspect-[4/3] overflow-hidden bg-[#172943]">
+                    <ImageWithFallback
+                      src={rest.imageUrl}
+                      alt={rest.imageAlt}
+                      className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
+                    />
                   </div>
-                  <div className="pt-4 border-t border-[#B8C2D0]/40 flex items-center justify-between gap-4">
+                  <div className="p-6 flex-1 flex flex-col justify-between">
                     <div>
-                      <p className="text-[11px] text-[#25466B]">{t.labels.sampleRestaurantBadge}</p>
-                      <p className="text-sm font-medium text-[#101D35] tabular-nums">
-                        {formatCurrencyAmount(rest.averagePriceUsd, currency, language)}
+                      <p className="text-xs text-[#25466B] mb-2">
+                        {rest.cityLabel} · {rest.cuisineLabel} · {rest.priceCategory}
+                      </p>
+                      <h3 className="font-serif text-2xl font-semibold text-[#101D35] mb-2">
+                        {rest.name}
+                      </h3>
+                      <p className="text-sm text-[#172943]/80 leading-relaxed mb-5">
+                        {rest.shortDescription}
                       </p>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => navigate(`/restaurants/${rest.slug}`)}
-                      className="px-4 py-2 border border-[#101D35] text-[#101D35] text-xs font-medium hover:bg-[#101D35] hover:text-white transition-colors whitespace-nowrap"
-                    >
-                      {t.labels.viewDetails}
-                    </button>
+                    <div className="pt-4 border-t border-[#B8C2D0]/40 flex items-center justify-between gap-4">
+                      <div>
+                        <p className="text-[11px] text-[#25466B]">{rest.cuisineLabel}</p>
+                        <p className="text-sm font-medium text-[#101D35] tabular-nums">
+                          {formatCurrencyAmount(rest.averagePriceUsd, currency, language)}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => navigate(`/restaurants/${rest.slug}`)}
+                        className="px-4 py-2 border border-[#101D35] text-[#101D35] text-xs font-medium hover:bg-[#101D35] hover:text-white transition-colors whitespace-nowrap"
+                      >
+                        {t.labels.viewDetails}
+                      </button>
+                    </div>
                   </div>
-                </div>
-              </article>
-            ))}
-          </div>
+                </article>
+              ))}
+            </div>
+          )}
         </div>
       </section>
 
@@ -427,36 +445,41 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* 9. CUSTOMER TESTIMONIALS (Clearly Labeled Demonstration Content) */}
-      <section className="bg-white border-b border-[#B8C2D0]/40">
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-16 lg:py-24">
-          <div className="max-w-2xl mb-10">
-            <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-[#101D35] mb-2">
-              {t.home.testimonialsTitle}
-            </h2>
-            <p className="text-xs text-[#25466B]">{t.home.testimonialsNotice}</p>
-          </div>
+      {/* 9. CUSTOMER TESTIMONIALS (Shown only when real testimonials exist in Firestore) */}
+      {localizedTestimonials.length > 0 && (
+        <section className="bg-white border-b border-[#B8C2D0]/40">
+          <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-16 lg:py-24">
+            <div className="max-w-2xl mb-10">
+              <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-[#101D35] mb-2">
+                {t.home.testimonialsTitle}
+              </h2>
+              {localizedTestimonials.some((item) => item.isDemonstration) && (
+                <p className="text-xs text-[#25466B]">{t.home.testimonialsNotice}</p>
+              )}
+            </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {localizedTestimonials.map((item) => (
-              <blockquote
-                key={item.id}
-                className="p-7 bg-[#F5F5F2] border border-[#B8C2D0]/50 flex flex-col justify-between"
-              >
-                <p className="font-serif text-lg text-[#101D35] leading-relaxed mb-6">
-                  “{item.quote}”
-                </p>
-                <footer className="pt-4 border-t border-[#B8C2D0]/40">
-                  <p className="text-sm font-semibold text-[#101D35]">{item.authorName}</p>
-                  <p className="text-xs text-[#25466B]">
-                    {item.authorOrigin} · {item.travelContext}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+              {localizedTestimonials.map((item) => (
+                <blockquote
+                  key={item.id}
+                  className="p-7 bg-[#F5F5F2] border border-[#B8C2D0]/50 flex flex-col justify-between"
+                >
+                  <p className="font-serif text-lg text-[#101D35] leading-relaxed mb-6">
+                    “{item.quote}”
                   </p>
-                </footer>
-              </blockquote>
-            ))}
+                  <footer className="pt-4 border-t border-[#B8C2D0]/40">
+                    <p className="text-sm font-semibold text-[#101D35]">{item.authorName}</p>
+                    <p className="text-xs text-[#25466B]">
+                      {item.authorOrigin}
+                      {item.travelContext ? ` · ${item.travelContext}` : ''}
+                    </p>
+                  </footer>
+                </blockquote>
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* 10. PARTNERSHIP INVITATION & 11. FINAL CTA */}
       <section className="bg-[#F5F5F2]">

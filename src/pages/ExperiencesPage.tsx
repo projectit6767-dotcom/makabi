@@ -50,38 +50,43 @@ export const ExperiencesPage: React.FC = () => {
   const handleInquirySubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg(null);
-    if (!selectedServiceObj) return;
     if (!name.trim() || !email.includes('@') || message.trim().length < 10) {
       setErrorMsg(t.experiencesPage.validationError);
       return;
     }
+    const effectiveService = selectedServiceObj || {
+      id: 'general-concierge',
+      title: t.experiencesPage.generalConciergeOption,
+      category: 'Bespoke Concierge',
+      startingEstimateUsd: 0,
+    };
     setSubmitting(true);
     try {
       const ref = await submitCustomerInquiry({
         category: 'Bespoke Experience',
         name: name.trim(),
         email: email.trim(),
-        subject: `${selectedServiceObj.title}${destinationCity ? ` — ${destinationCity.trim()}` : ''}`,
+        subject: `${effectiveService.title}${destinationCity ? ` — ${destinationCity.trim()}` : ''}`,
         message: `${t.experiencesPage.targetDateLabel}: ${travelDate}\n${t.experiencesPage.destinationCityLabel}: ${destinationCity || '-'}\n\n${message.trim()}`,
       });
       if (user) {
         await createBookingRequest({
           guestName: name.trim(),
           bookingType: 'experience',
-          itemId: selectedServiceObj.id,
-          itemTitle: selectedServiceObj.title,
+          itemId: effectiveService.id,
+          itemTitle: effectiveService.title,
           city: destinationCity.trim() || 'Global Concierge',
           checkInDate: travelDate,
           guestsCount: 1,
-          selectedOption: selectedServiceObj.category,
+          selectedOption: effectiveService.category,
           specialRequests: message.trim() || undefined,
           displayCurrency: currency,
           displayEstimatedAmount: convertFromUsdIndicative(
-            selectedServiceObj.startingEstimateUsd,
+            effectiveService.startingEstimateUsd,
             currency
           ),
           settlementCurrency: 'USD',
-          settlementEstimatedAmount: selectedServiceObj.startingEstimateUsd,
+          settlementEstimatedAmount: effectiveService.startingEstimateUsd,
         });
       }
       setReferenceCode(ref);
@@ -114,7 +119,7 @@ export const ExperiencesPage: React.FC = () => {
               </div>
             ) : localizedExperiences.length === 0 ? (
               <div className="bg-white border border-[#B8C2D0]/50 p-10 text-center text-sm text-[#25466B]">
-                {t.adminPage.forms.noExperiences}
+                {t.experiencesPage.catalogEmptyNotice}
               </div>
             ) : (
               localizedExperiences.map((exp, idx) => (
@@ -204,15 +209,21 @@ export const ExperiencesPage: React.FC = () => {
                     {t.experiencesPage.serviceCategoryLabel}
                   </label>
                   <select
-                    value={selectedServiceId}
+                    value={selectedServiceId || 'general-concierge'}
                     onChange={(e) => setSelectedServiceId(e.target.value)}
                     className="w-full min-h-[44px] px-3 border border-[#B8C2D0] bg-white text-sm"
                   >
-                    {localizedExperiences.map((s) => (
-                      <option key={s.id} value={s.id}>
-                        {s.title}
+                    {localizedExperiences.length === 0 ? (
+                      <option value="general-concierge">
+                        {t.experiencesPage.generalConciergeOption}
                       </option>
-                    ))}
+                    ) : (
+                      localizedExperiences.map((s) => (
+                        <option key={s.id} value={s.id}>
+                          {s.title}
+                        </option>
+                      ))
+                    )}
                   </select>
                 </div>
 

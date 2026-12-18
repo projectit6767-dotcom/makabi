@@ -15,7 +15,7 @@ export const zh: TranslationDictionary = {
     '/hotels': {
       title: '国际酒店 — VELLIONA',
       description:
-        '浏览欧洲、亚洲与中东的甄选示范酒店，并提交住宿预订请求。',
+        '浏览欧洲、亚洲与中东的甄选酒店，并提交住宿预订请求。',
     },
     '/restaurants': {
       title: '国际美食餐厅 — VELLIONA',
@@ -144,7 +144,7 @@ export const zh: TranslationDictionary = {
     destinationsTitle: '精选目的地',
     destinationsSubtitle: '为有态度的深度旅程准备的城市与海岸编辑档案。',
     hotelsTitle: '非凡酒店',
-    hotelsSubtitle: '建筑居所与城市旗舰酒店示范精选集。',
+    hotelsSubtitle: '实时目录中已发布的建筑居所与城市旗舰酒店精选。',
     restaurantsTitle: '餐厅体验',
     restaurantsSubtitle: '遍布世界重要都会的精选餐饮空间。',
     whyTitle: '为何选择 VELLIONA',
@@ -199,6 +199,7 @@ export const zh: TranslationDictionary = {
     exploreHotelsBtn: '探索酒店',
     viewAll: '查看全部',
     exploreGuide: '阅读档案',
+    catalogEmptyNotice: '当前板块暂无已发布内容，可通过管理控制台添加并发布。',
   },
   about: {
     whoKicker: '01. 关于我们',
@@ -279,8 +280,10 @@ export const zh: TranslationDictionary = {
   hotelsPage: {
     destinationLabel: '目的地或酒店名称',
     maxRateLabel: '最高参考价格',
-    emptyTitle: '暂无符合当前筛选条件的示范酒店。',
+    emptyTitle: '暂无符合当前筛选条件的酒店。',
     emptyBody: '请调整目的地关键词、类别或价格上限以查看更多选择。',
+    catalogEmptyTitle: '暂无已发布酒店。',
+    catalogEmptyBody: 'VELLIONA 数据库中已发布的酒店将自动显示于此。',
     resetFilters: '重置筛选',
     sampleCategoriesTitle: '示范房型类别',
     guestImpressionsTitle: '示范住客印象',
@@ -321,6 +324,8 @@ export const zh: TranslationDictionary = {
     specialRequestsPlaceholder: '饮食偏好、纪念日备注...',
     emptyTitle: '暂无符合筛选条件的餐厅。',
     emptyBody: '请尝试更改城市、菜系或价位档次。',
+    catalogEmptyTitle: '暂无已发布餐厅。',
+    catalogEmptyBody: 'VELLIONA 数据库中已发布的餐厅将自动显示于此。',
     resetFilters: '重置筛选',
   },
   destinationsPage: {
@@ -330,12 +335,19 @@ export const zh: TranslationDictionary = {
     recommendedSeason: '推荐季节',
     curatedHighlights: '精选亮点',
     requestBespoke: '定制专属行程',
-    sampleStaysIn: '示范酒店推荐：',
-    sampleDiningIn: '示范餐饮推荐：',
+    sampleStaysIn: '推荐酒店：',
+    sampleDiningIn: '推荐餐厅：',
+    emptyTitle: '该区域暂无已发布目的地指南。',
+    emptyBody: '请选择其他区域查看已发布的目的地档案。',
+    catalogEmptyTitle: '暂无已发布目的地指南。',
+    catalogEmptyBody: 'VELLIONA 数据库中已发布的目的地档案将自动显示于此。',
+    resetFilters: '显示全部区域',
   },
   experiencesPage: {
     indicativeFrom: '参考起步价',
     inquireBtn: '立即咨询',
+    catalogEmptyNotice: '当前暂无已发布的固定体验套餐，您仍可在下方提交定制礼宾咨询。',
+    generalConciergeOption: '定制礼宾行程规划',
     formTitle: '申请定制旅行服务',
     formSubtitle: '请告知所需服务、目的地城市与出行日期，我们的协调团队将及时审核。',
     serviceCategoryLabel: '服务类别',
@@ -508,7 +520,7 @@ export const zh: TranslationDictionary = {
     },
     sourceBadge: {
       firestore: 'Firestore 实时数据',
-      sample: '示例回退数据',
+      unavailable: '数据库不可用',
     },
     tabs: {
       overview: '概览',
@@ -592,6 +604,7 @@ export const zh: TranslationDictionary = {
       addExpBtn: '添加服务',
       updateExpBtn: '更新服务',
       noExperiences: '目录中暂无定制服务。',
+      emptyListNotice: '数据库中暂无记录，请通过上方表单添加首条内容。',
       authorName: '作者姓名',
       originCity: '来源城市',
       travelContextLabel: '旅行背景',
@@ -736,7 +749,7 @@ export const zh: TranslationDictionary = {
     platformHeading: '平台导航',
     companyHeading: '关于公司',
     conciergeHeading: '礼宾与渠道',
-    rightsNote: 'VELLIONA · 品牌发展阶段平台。',
-    developmentNotice: '在正式接入供应商前展示示范列表与演示流程。',
+    rightsNote: 'VELLIONA · 国际款待平台。',
+    developmentNotice: '所有已发布列表与预订请求均直接与平台实时数据库同步。',
   },
 };

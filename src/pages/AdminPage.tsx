@@ -38,7 +38,6 @@ import {
   adminSavePlatformConfig,
   adminSaveRestaurant,
   adminSaveTestimonial,
-  adminSeedCatalogToFirestore,
   adminUpdateBookingStatus,
   adminUpdateCustomerInquiryStatus,
   adminUpdatePartnerStatus,
@@ -289,7 +288,7 @@ export const AdminPage: React.FC = () => {
   const [editingTest, setEditingTest] = useState<TestimonialRecord | null>(null);
   const [testAuthor, setTestAuthor] = useState('');
   const [testOrigin, setTestOrigin] = useState('');
-  const [testContext, setTestContext] = useState('Demonstration Review · Admin Curated');
+  const [testContext, setTestContext] = useState('');
   const [testQuote, setTestQuote] = useState('');
   const [testPublished, setTestPublished] = useState(true);
 
@@ -555,26 +554,12 @@ export const AdminPage: React.FC = () => {
     setEditingTest(null);
     setTestAuthor('');
     setTestOrigin('');
-    setTestContext('Demonstration Review · Admin Curated');
+    setTestContext('');
     setTestQuote('');
     setTestPublished(true);
   };
 
   // --- CRUD Handlers ---
-  const handleSeedCatalog = async () => {
-    if (!requireFirestoreAdmin()) return;
-    setLoading(true);
-    try {
-      await adminSeedCatalogToFirestore();
-      await Promise.all([refreshCatalog(), loadAdminData()]);
-      showNotice('success', t.adminPage.syncSuccess);
-    } catch (err) {
-      showNotice('error', err instanceof Error ? err.message : t.errors.saveFailed);
-    } finally {
-      setLoading(false);
-    }
-  };
-
   const handleSaveHotel = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!requireFirestoreAdmin()) return;
@@ -789,7 +774,7 @@ export const AdminPage: React.FC = () => {
         authorOrigin: testOrigin.trim(),
         travelContext: testContext.trim(),
         quote: testQuote.trim(),
-        isDemonstration: editingTest ? editingTest.isDemonstration : true,
+        isDemonstration: editingTest ? editingTest.isDemonstration : false,
         published: testPublished,
       });
       resetTestForm();
@@ -1084,14 +1069,6 @@ export const AdminPage: React.FC = () => {
             <button
               type="button"
               disabled={loading}
-              onClick={() => void handleSeedCatalog()}
-              className="px-4 py-2 bg-[#25466B] text-white text-xs font-medium hover:bg-[#2f5682] disabled:opacity-60"
-            >
-              {t.adminPage.syncCatalogBtn}
-            </button>
-            <button
-              type="button"
-              disabled={loading}
               onClick={() => void Promise.all([refreshCatalog(), loadAdminData()])}
               className="px-4 py-2 border border-[#B8C2D0]/40 text-white text-xs font-medium inline-flex items-center gap-1.5 hover:bg-[#172943]"
             >
@@ -1239,7 +1216,7 @@ export const AdminPage: React.FC = () => {
                       >
                         {src === 'firestore'
                           ? t.adminPage.sourceBadge.firestore
-                          : t.adminPage.sourceBadge.sample}
+                          : t.adminPage.sourceBadge.unavailable}
                       </span>
                     </div>
                   );
@@ -1566,7 +1543,10 @@ export const AdminPage: React.FC = () => {
             </form>
 
             <div className="bg-white border border-[#B8C2D0]/60 divide-y divide-[#B8C2D0]/40">
-              {displayedHotels.map((h) => (
+              {displayedHotels.length === 0 ? (
+                <p className="p-8 text-sm text-[#172943]/80">{t.adminPage.forms.emptyListNotice}</p>
+              ) : (
+                displayedHotels.map((h) => (
                 <div
                   key={h.id}
                   className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
@@ -1633,7 +1613,8 @@ export const AdminPage: React.FC = () => {
                     {renderDeleteButton(`hotel-${h.id}`, h.name, () => adminDeleteHotel(h.id))}
                   </div>
                 </div>
-              ))}
+              ))
+              )}
             </div>
           </div>
         )}
@@ -1845,7 +1826,10 @@ export const AdminPage: React.FC = () => {
             </form>
 
             <div className="bg-white border border-[#B8C2D0]/60 divide-y divide-[#B8C2D0]/40">
-              {displayedRestaurants.map((r) => (
+              {displayedRestaurants.length === 0 ? (
+                <p className="p-8 text-sm text-[#172943]/80">{t.adminPage.forms.emptyListNotice}</p>
+              ) : (
+                displayedRestaurants.map((r) => (
                 <div
                   key={r.id}
                   className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
@@ -1914,7 +1898,8 @@ export const AdminPage: React.FC = () => {
                     )}
                   </div>
                 </div>
-              ))}
+              ))
+              )}
             </div>
           </div>
         )}
@@ -2099,7 +2084,10 @@ export const AdminPage: React.FC = () => {
             </form>
 
             <div className="bg-white border border-[#B8C2D0]/60 divide-y divide-[#B8C2D0]/40">
-              {displayedDestinations.map((d) => (
+              {displayedDestinations.length === 0 ? (
+                <p className="p-8 text-sm text-[#172943]/80">{t.adminPage.forms.emptyListNotice}</p>
+              ) : (
+                displayedDestinations.map((d) => (
                 <div
                   key={d.id}
                   className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
@@ -2166,7 +2154,8 @@ export const AdminPage: React.FC = () => {
                     )}
                   </div>
                 </div>
-              ))}
+              ))
+              )}
             </div>
           </div>
         )}
@@ -2603,7 +2592,10 @@ export const AdminPage: React.FC = () => {
             </form>
 
             <div className="bg-white border border-[#B8C2D0]/60 divide-y divide-[#B8C2D0]/40">
-              {testimonialsList.map((item) => (
+              {testimonialsList.length === 0 ? (
+                <p className="p-8 text-sm text-[#172943]/80">{t.adminPage.forms.emptyListNotice}</p>
+              ) : (
+                testimonialsList.map((item) => (
                 <div
                   key={item.id}
                   className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
@@ -2660,7 +2652,8 @@ export const AdminPage: React.FC = () => {
                     )}
                   </div>
                 </div>
-              ))}
+              ))
+              )}
             </div>
           </div>
         )}
